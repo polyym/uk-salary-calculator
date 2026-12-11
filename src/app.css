@@ -1,0 +1,1024 @@
+/* The app's design, called Civic: the plainness of a good public service.
+   Theme: light and dark, both high contrast. The light tokens are on :root and the dark ones on
+   :root[data-theme='dark']. The script in app.html sets data-theme before the page is drawn, from
+   the visitor's choice of System, Light or Dark, and the theme store keeps it in step after
+   that. With scripts off nothing sets data-theme, and the page follows the device's setting.
+   Palette: ink on a plain page, and one strong blue for links, the buttons, the focus ring
+   and the take-home share. A tinted surface for the headline panel and the table's head. The
+   only other hue is the red of a message about a wrong field.
+   Type: Atkinson Hyperlegible Next for everything, in two weights, 400 and 700. The body is
+   1.125rem, and a form control never falls below 16px. A name as a file writes it, such as a
+   column's, is in the device's own monospace font.
+   Units: rem for type and spacing, so that larger reader text scales the page, and px for edges.
+   Radii: 4px on controls and the skip link. Panels and tables are square.
+   Motion: none but a button's change of colour on hover, in one timing.
+   Targets: every control is at least 44px tall at every width.
+
+   The layout starts from a phone and changes at 600px, 1024px, 1280px and 1440px, with one patch
+   for phones narrower than 380px. The bar, the page and the footer share --page-width, so their
+   edges line up. Nothing is pinned. The bar holds the site name, a link to each calculator and
+   the theme switch, in that order, in one row from 1024px. Below that the theme switch sits
+   beside the site name and the links have the row under them, with one more patch below 360px
+   to keep them in that row. The first row wraps, so that at large text the switch drops under
+   the site name.
+   The footer names the maker and links to the About page, the Privacy page and the source code.
+   Those two pages are prose, in one column of readable lines.
+   A calculator is one column below 1280px: the form, the results, then the help. From 1280px,
+   where the results table fits beside the form, the form is on the left, and the results are on
+   the right with the help under them, so that the right column has something in it before a
+   result. Optional inputs and help topics sit in sections that open and close, so that a phone
+   shows the whole form in about one screen */
+
+/* The latin subset of the variable font, which holds every character the app writes. Its licence
+   is beside it in static/fonts */
+@font-face {
+	font-family: 'Atkinson Hyperlegible Next';
+	font-style: normal;
+	font-display: swap;
+	font-weight: 200 800;
+	src: url('/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+	/* Built-in controls such as scrollbars and the date picker are drawn to match */
+	color-scheme: light;
+
+	--page: #ffffff;
+	--surface: #eef3f9;
+	--ink: #0c1524;
+	--ink-quiet: #414c5c;
+	--accent: #0a4cad;
+	--accent-strong: #083a85;
+	--on-accent: #ffffff;
+	--error: #b00020;
+	--rule: #aeb8c6;
+	--rule-strong: #0c1524;
+	/* A field's edge keeps far more than 3:1 against the page and the field (WCAG 1.4.11) */
+	--field-border: #0c1524;
+	--field-ground: #ffffff;
+	--focus-ring: #0a4cad;
+
+	--font: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+	--font-code: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+	--text-body: 1.125rem;
+	--text-small: 1rem;
+	/* The bar's links on a phone narrower than 360px, where five of them share a row only at
+	   this size */
+	--text-nav-narrow: 0.875rem;
+	--text-lead: 1.3125rem;
+	--text-h1: 2.25rem;
+	--text-h2: 1.625rem;
+	--text-h3: 1.3125rem;
+	--text-figure: 2.75rem;
+	--line-body: 1.55;
+	--line-tight: 1.15;
+	/* The longest line of prose: 65 of the font's zeros, which are 0.648em wide. In em and not
+	   ch, so that the width stays the same when the font arrives in place of the fallback,
+	   whose zero is narrower, and the text does not wrap a second time */
+	--measure: 42.12em;
+
+	--radius-control: 4px;
+	--edge: 2px;
+	/* The tick, the arrowhead of a section and the button's lower edge */
+	--edge-mark: 3px;
+	--edge-thick: 4px;
+	--transition: 0.12s ease;
+	/* The least height of anything pressed. It grows with the reader's text and never falls
+	   below what a finger needs */
+	--target: max(2.75rem, 44px);
+	--page-width: 85rem;
+	--field-width: 16rem;
+	/* How far a section's contents sit in from its edge, level with its name */
+	--section-indent: 2.25rem;
+
+	--gutter: 1.25rem;
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.5rem;
+	--space-6: 2rem;
+	--space-7: 3rem;
+
+	--safe-left: env(safe-area-inset-left, 0px);
+	--safe-right: env(safe-area-inset-right, 0px);
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+
+	--page: #0d1520;
+	--surface: #18222f;
+	--ink: #f3f6fa;
+	--ink-quiet: #bcc6d3;
+	--accent: #93c0ff;
+	--accent-strong: #bdd8ff;
+	--on-accent: #0d1520;
+	--error: #ffb4ab;
+	--rule: #4d596a;
+	--rule-strong: #f3f6fa;
+	--field-border: #d5dce6;
+	--field-ground: #0d1520;
+	--focus-ring: #93c0ff;
+}
+
+/* The same dark tokens for a dark device with scripts off, where nothing sets data-theme. CSS
+   cannot give one rule both conditions, so the values are written twice, and a test in
+   src/lib/theme.test.ts keeps the two rules the same */
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme]) {
+		color-scheme: dark;
+
+		--page: #0d1520;
+		--surface: #18222f;
+		--ink: #f3f6fa;
+		--ink-quiet: #bcc6d3;
+		--accent: #93c0ff;
+		--accent-strong: #bdd8ff;
+		--on-accent: #0d1520;
+		--error: #ffb4ab;
+		--rule: #4d596a;
+		--rule-strong: #f3f6fa;
+		--field-border: #d5dce6;
+		--field-ground: #0d1520;
+		--focus-ring: #93c0ff;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	-webkit-tap-highlight-color: transparent;
+}
+
+html {
+	/* Room for the focus ring when the page scrolls to the results or to a control */
+	scroll-padding-block: var(--space-5);
+	/* A phone turned on its side keeps the sizes set here */
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+/* The footer sits at the foot of the window on a page shorter than it */
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100dvh;
+	margin: 0;
+	font-family: var(--font);
+	font-size: var(--text-body);
+	line-height: var(--line-body);
+	color: var(--ink);
+	background: var(--page);
+}
+
+main {
+	flex: 1;
+}
+
+/* One focus ring for everything: thick, and set off from the control so that it shows round the
+   blue button as well */
+:focus-visible {
+	outline: var(--edge-thick) solid var(--focus-ring);
+	outline-offset: 3px;
+}
+
+/* <main> takes focus from the skip link, so that Tab carries on from there. A ring round the
+   whole page would add nothing */
+main:focus {
+	outline: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd,
+fieldset,
+legend {
+	margin: 0;
+	padding: 0;
+}
+
+h1,
+h2,
+h3 {
+	line-height: var(--line-tight);
+	text-wrap: balance;
+}
+
+h1 {
+	font-size: var(--text-h1);
+}
+
+h2 {
+	font-size: var(--text-h2);
+}
+
+h3 {
+	font-size: var(--text-h3);
+}
+
+a {
+	color: var(--accent);
+	text-decoration-thickness: 0.08em;
+	text-underline-offset: 0.18em;
+}
+
+code {
+	font-family: var(--font-code);
+	/* A long name breaks rather than widening the page */
+	overflow-wrap: anywhere;
+}
+
+/* Every form control takes the page's font, at a size iOS Safari does not zoom in on, and larger
+   where the reader has asked for larger text */
+input,
+select,
+button {
+	font-family: inherit;
+	font-size: max(16px, var(--text-body));
+	line-height: 1.3;
+	color: inherit;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* The skip link: off screen until it takes focus, then in the page's flow above the bar */
+.skip-link {
+	position: absolute;
+	left: -200vw;
+	display: inline-flex;
+	align-items: center;
+	align-self: start;
+	min-height: var(--target);
+	padding: 0 var(--space-4);
+	font-weight: 700;
+	color: var(--on-accent);
+	background: var(--accent);
+	border-radius: var(--radius-control);
+}
+
+.skip-link:focus {
+	position: static;
+	margin: var(--space-3) calc(var(--gutter) + var(--safe-left));
+}
+
+/* The shared width: the bar, the page and the footer line up. content-box, so that --page-width
+   is the width of the content and the padding sits outside */
+.wrap {
+	box-sizing: content-box;
+	max-width: var(--page-width);
+	margin-inline: auto;
+	padding-left: calc(var(--gutter) + var(--safe-left));
+	padding-right: calc(var(--gutter) + var(--safe-right));
+}
+
+/* The bar scrolls with the page rather than staying pinned: on a phone it is two rows tall, and
+   a pinned bar that tall would cover the field being typed into */
+.site-bar {
+	border-bottom: var(--edge) solid var(--rule-strong);
+}
+
+/* Two rows until the bar has room for one: the site name with the theme switch beside it, then
+   the links. The switch comes after the links in the page, as in the one row, so Tab reaches it
+   last at every width. The row wraps, so that at large text the switch drops under the site name
+   and does not run into it. The room at the top keeps the first row's focus rings inside the
+   window */
+.site-bar .wrap {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: var(--space-4);
+	padding-top: var(--space-2);
+}
+
+.site-nav {
+	order: 1;
+	flex-basis: 100%;
+}
+
+/* The body's size on a phone, so that the name keeps to one line beside the theme switch. It
+   grows from nothing to the width of its words, so the row wraps only when the switch has no
+   room beside the name's longest word */
+.site-name {
+	display: inline-flex;
+	flex: 1 1 0;
+	align-items: center;
+	max-width: max-content;
+	min-height: var(--target);
+	font-weight: 700;
+	line-height: var(--line-tight);
+	color: var(--ink);
+	text-decoration: none;
+}
+
+/* The home page's link: an underline, which forced colours keep, marks it as the current page */
+.site-name[aria-current='page'] {
+	text-decoration: underline;
+	text-decoration-thickness: var(--edge);
+}
+
+.site-nav ul {
+	display: flex;
+	flex-wrap: wrap;
+	column-gap: var(--space-2);
+	list-style: none;
+}
+
+/* The current page's link has a thick bar under it in place of its underline. The bar is a
+   border, which forced colours keep, and the other links leave its room empty: a clear border
+   would be drawn there too */
+.site-nav li a {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--target);
+	padding-bottom: var(--edge-thick);
+	/* One step down on a phone, so that the five links share one row */
+	font-size: var(--text-small);
+	font-weight: 700;
+}
+
+.site-nav li a[aria-current='page'] {
+	padding-bottom: 0;
+	color: var(--ink);
+	text-decoration: none;
+	border-bottom: var(--edge-thick) solid var(--ink);
+}
+
+.page {
+	padding-top: var(--space-6);
+	padding-bottom: var(--space-7);
+}
+
+.page > h1 {
+	margin-bottom: var(--space-5);
+}
+
+/* Shown only where scripts are off */
+.no-script {
+	max-width: var(--measure);
+	margin-bottom: var(--space-5);
+	font-weight: 700;
+}
+
+.lead {
+	max-width: var(--measure);
+	font-size: var(--text-lead);
+	line-height: 1.45;
+}
+
+.lead + .lead {
+	margin-top: var(--space-4);
+}
+
+/* A page or a part of one that is prose, such as About: one column of readable lines */
+.prose {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-4);
+	max-width: var(--measure);
+}
+
+.prose h2:not(:first-child) {
+	margin-top: var(--space-5);
+}
+
+.prose ul {
+	display: grid;
+	gap: var(--space-2);
+	padding-left: var(--space-5);
+}
+
+/* A calculator's layout: one column on a phone and a tablet. minmax(0, 1fr) keeps a wide table
+   from widening the column, so the table scrolls in its own region */
+.calculator {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-7);
+}
+
+.fields,
+.field.group {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-5);
+}
+
+.field {
+	min-width: 0;
+	border: 0;
+}
+
+.field > label,
+.field > legend {
+	display: block;
+	font-weight: 700;
+}
+
+.hint {
+	max-width: var(--measure);
+	color: var(--ink-quiet);
+}
+
+.field > label + .hint,
+.field > legend + .hint {
+	margin-top: var(--space-1);
+}
+
+.field input[type='text'],
+.field input[type='date'],
+.field select {
+	display: block;
+	width: 100%;
+	max-width: var(--field-width);
+	min-height: 3rem;
+	margin-top: var(--space-2);
+	padding: var(--space-2) var(--space-3);
+	font-variant-numeric: tabular-nums;
+	background-color: var(--field-ground);
+	border: var(--edge) solid var(--field-border);
+	border-radius: var(--radius-control);
+}
+
+/* A wrong field's edge is thicker as well as red, so that colour is not the only sign of it. The
+   message under the field says what is wrong */
+.field input[aria-invalid='true'] {
+	border-width: var(--edge-thick);
+	border-color: var(--error);
+}
+
+.error {
+	max-width: var(--measure);
+	font-weight: 700;
+	color: var(--error);
+}
+
+/* A field's message stays in the page while it is empty, so that a screen reader reads a message
+   out when it arrives. Only a message with words takes room */
+.error:not(:empty) {
+	margin-top: var(--space-2);
+}
+
+/* Here rather than in each component, as every group of radios or tick boxes shares them. Two to
+   a row on a phone and in the form's narrow column beside the results, and four between */
+.choices {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 var(--space-4);
+	margin-top: var(--space-2);
+}
+
+/* A group with nothing over it, such as one tick box with its hint underneath */
+.choices:first-child {
+	margin-top: 0;
+}
+
+/* A group whose labels are too long to sit two to a row */
+.choices.stack {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.choice {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-height: var(--target);
+	padding-block: var(--space-1);
+	line-height: 1.3;
+	cursor: pointer;
+}
+
+/* A choice with a row of its own */
+.choice.wide {
+	grid-column: 1 / -1;
+}
+
+/* Radios and tick boxes are real inputs, drawn larger with the same edge as a field. Fixed in
+   size, so that a label running onto two lines does not squeeze the box */
+.choice input {
+	flex: none;
+	appearance: none;
+	display: grid;
+	place-content: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	margin: 0;
+	background: var(--field-ground);
+	border: var(--edge) solid var(--field-border);
+	border-radius: var(--radius-control);
+	cursor: pointer;
+}
+
+.choice input[type='radio'] {
+	border-radius: 50%;
+}
+
+.choice input[type='radio']:checked::before {
+	content: '';
+	width: 0.9rem;
+	height: 0.9rem;
+	background: var(--accent);
+	border-radius: 50%;
+}
+
+/* The tick: two edges of a box, turned */
+.choice input[type='checkbox']:checked::before {
+	content: '';
+	width: 0.55rem;
+	height: 1rem;
+	margin-top: -0.2rem;
+	border-right: var(--edge-mark) solid var(--accent);
+	border-bottom: var(--edge-mark) solid var(--accent);
+	transform: rotate(45deg);
+}
+
+/* The optional inputs: a ruled list of sections that open and close. The account of the file
+   under the download button is one such section */
+.options,
+.file-contents {
+	border-top: var(--edge) solid var(--rule-strong);
+}
+
+.options details,
+.help-topics details,
+.file-contents details {
+	border-bottom: 1px solid var(--rule);
+}
+
+/* Here rather than in each component, as the form's sections, the help's topics and the account
+   of the file share the row that opens them */
+.options summary,
+.help-topics summary,
+.file-contents summary {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 var(--space-3);
+	min-height: 3.25rem;
+	padding: var(--space-3) 0 var(--space-3) var(--section-indent);
+	cursor: pointer;
+}
+
+/* Safari draws its own marker unless this is hidden */
+.options summary::-webkit-details-marker,
+.help-topics summary::-webkit-details-marker,
+.file-contents summary::-webkit-details-marker {
+	display: none;
+}
+
+/* The marker: an arrowhead that points right when shut and down when open */
+.options summary::before,
+.help-topics summary::before,
+.file-contents summary::before {
+	content: '';
+	position: absolute;
+	top: 1.2rem;
+	left: 0.3rem;
+	width: 0.7rem;
+	height: 0.7rem;
+	border-right: var(--edge-mark) solid var(--accent);
+	border-bottom: var(--edge-mark) solid var(--accent);
+	transform: rotate(-45deg);
+}
+
+.options details[open] > summary::before,
+.help-topics details[open] > summary::before,
+.file-contents details[open] > summary::before {
+	top: 1.05rem;
+	left: 0.45rem;
+	transform: rotate(45deg);
+}
+
+/* A section's name reads as a link, since pressing it opens the section */
+.summary-name {
+	font-weight: 700;
+	color: var(--accent);
+	text-decoration: underline;
+	text-decoration-thickness: 0.08em;
+	text-underline-offset: 0.18em;
+}
+
+.summary-value {
+	/* A long value, such as a tax code typed without a space, breaks rather than widening the page */
+	overflow-wrap: anywhere;
+	color: var(--ink-quiet);
+}
+
+.details-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-5);
+	padding: 0 0 var(--space-5) var(--section-indent);
+}
+
+/* The main button, which is the error page's link home as well. In a form it is as wide as the
+   form on a phone and as wide as its label from 600px */
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 3.25rem;
+	padding: var(--space-2) var(--space-6);
+	font-weight: 700;
+	color: var(--on-accent);
+	text-decoration: none;
+	background: var(--accent);
+	border: var(--edge) solid transparent;
+	border-radius: var(--radius-control);
+	/* A hard lower edge, so that the button reads as something to press */
+	box-shadow: 0 var(--edge-mark) 0 var(--ink);
+	cursor: pointer;
+}
+
+/* A page's second action: the same shape in outline, so that the filled button stays the main
+   one */
+.button.secondary {
+	color: var(--accent);
+	background: var(--page);
+	border-color: var(--accent);
+	box-shadow: none;
+}
+
+/* Here rather than in each page, as every calculator lays its results out the same way. The
+   parts stand apart by the grid's gap. The live region is out of sight and out of the grid */
+.results,
+.result-group {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-6);
+}
+
+/* The room between the results and the help under them. On the last part rather than on the
+   container, which is on the page, with nothing to show, before a calculation */
+.results > :last-child {
+	margin-bottom: var(--space-7);
+}
+
+/* A page that shows two sets of results puts each in a group under a heading of its own */
+.result-group {
+	padding-top: var(--space-5);
+	border-top: var(--edge) solid var(--rule-strong);
+}
+
+.result-block {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-4);
+}
+
+.result-block p {
+	max-width: var(--measure);
+}
+
+.note {
+	color: var(--ink-quiet);
+}
+
+/* A message in place of the results */
+.failure {
+	max-width: var(--measure);
+	font-weight: 700;
+	color: var(--error);
+}
+
+/* The message's element is on the page while it is empty, so that a screen reader reads a
+   message out when it arrives. Out of the grid until then, it takes no row and no gap */
+.failure:empty {
+	position: absolute;
+}
+
+/* The headline: the figure the page is for, as a plain statement in a bordered panel */
+.summary-panel {
+	padding: var(--space-5);
+	background: var(--surface);
+	border: var(--edge) solid var(--rule-strong);
+	border-left: 0.625rem solid var(--accent);
+}
+
+.summary-panel h2 {
+	font-size: var(--text-h3);
+}
+
+.summary-figures {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--space-1) var(--space-6);
+	margin-top: var(--space-2);
+}
+
+.figure-main,
+.figure-second {
+	/* The largest amounts are wider than a small phone, and break rather than widen the page */
+	overflow-wrap: anywhere;
+	font-variant-numeric: tabular-nums;
+	line-height: var(--line-tight);
+}
+
+.figure-main strong,
+.figure-second strong {
+	margin-right: 0.15em;
+}
+
+.figure-main strong {
+	font-size: var(--text-figure);
+	letter-spacing: -0.01em;
+}
+
+.figure-second strong {
+	font-size: var(--text-h2);
+}
+
+/* The unit stays in one piece when a narrow phone wraps it under the figure */
+.per {
+	white-space: nowrap;
+}
+
+.summary-line {
+	max-width: var(--measure);
+	margin-top: var(--space-4);
+	padding-top: var(--space-4);
+	border-top: 1px solid var(--rule);
+}
+
+/* A group's own headline is quieter than the page's: no blue edge, and a smaller figure */
+.result-group .summary-panel {
+	border-left: var(--edge) solid var(--rule-strong);
+}
+
+.result-group .figure-main strong {
+	font-size: var(--text-h2);
+}
+
+/* Here rather than in each component, as every page's help has the same parts: a heading over a
+   ruled list of topics */
+.help {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-4);
+}
+
+.help-topics {
+	border-top: var(--edge) solid var(--rule-strong);
+}
+
+/* A topic's name is a heading, so that a screen reader's list of headings finds it. It takes its
+   size from the row */
+.help-topics h3 {
+	font-size: inherit;
+	line-height: inherit;
+}
+
+.help-topics ul {
+	display: grid;
+	gap: var(--space-3);
+	max-width: var(--measure);
+	padding: 0 0 var(--space-5) calc(var(--section-indent) + var(--space-4));
+}
+
+.help-topics li::marker {
+	color: var(--ink-quiet);
+}
+
+/* Here rather than in each component, as the results tables and the tables of common salaries
+   share them: a table of amounts */
+.amounts {
+	border-collapse: collapse;
+	font-size: var(--text-small);
+}
+
+.amounts th,
+.amounts td {
+	padding: var(--space-3) var(--space-2);
+	white-space: nowrap;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.amounts thead th,
+.amounts thead td {
+	background: var(--surface);
+}
+
+.amounts tbody tr + tr > * {
+	border-top: 1px solid var(--rule);
+}
+
+.site-foot {
+	border-top: var(--edge) solid var(--rule-strong);
+}
+
+.site-foot .wrap {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 var(--space-5);
+	padding-top: var(--space-4);
+	padding-bottom: var(--space-5);
+}
+
+.site-foot ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--space-5);
+	list-style: none;
+}
+
+.site-foot a {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--target);
+}
+
+/* The current page's link: ink, with a thicker underline, which forced colours keep */
+.site-foot a[aria-current='page'] {
+	font-weight: 700;
+	color: var(--ink);
+	text-decoration-thickness: var(--edge);
+}
+
+/* A small phone has narrower edges, so that the bar's five links share a row and the site name
+   keeps to one line. The largest figure fits a 320px phone one step down */
+@media (max-width: 379px) {
+	:root {
+		--gutter: 1rem;
+		--text-figure: 2.25rem;
+	}
+}
+
+/* Below 360px the five links share a row only at a smaller size */
+@media (max-width: 359px) {
+	.site-nav li a {
+		font-size: var(--text-nav-narrow);
+	}
+}
+
+/* From 600px the page has roomier edges and larger headings, the button keeps its own width at
+   the start of its row, and the choices sit four to a row */
+@media (min-width: 600px) {
+	:root {
+		--gutter: 2rem;
+		--text-h1: 2.75rem;
+		--text-figure: 3.25rem;
+	}
+
+	.site-name {
+		font-size: var(--text-lead);
+	}
+
+	.site-nav ul {
+		column-gap: var(--space-5);
+	}
+
+	.site-nav li a {
+		font-size: inherit;
+	}
+
+	.fields > .button {
+		justify-self: start;
+	}
+
+	.choices {
+		grid-template-columns: repeat(4, max-content);
+		gap: 0 var(--space-6);
+	}
+
+	.choices.stack {
+		grid-template-columns: repeat(2, max-content);
+	}
+
+	.summary-panel {
+		padding: var(--space-6);
+	}
+
+	.help-topics ul {
+		padding-left: calc(var(--section-indent) + var(--space-5));
+	}
+}
+
+/* From 1024px the bar is one row */
+@media (min-width: 1024px) {
+	:root {
+		--gutter: 2.5rem;
+		--text-h1: 3rem;
+	}
+
+	.site-bar .wrap {
+		flex-wrap: nowrap;
+		column-gap: var(--space-7);
+		padding-bottom: var(--space-2);
+	}
+
+	.site-nav {
+		order: 0;
+		flex-basis: auto;
+	}
+
+	.page {
+		padding-top: var(--space-7);
+	}
+
+	.page > h1 {
+		margin-bottom: var(--space-6);
+	}
+}
+
+/* From 1280px the form is on the left with the results and the help on the right: the narrowest
+   window in which the results table, with the column a bonus adds, fits beside the form. The
+   form's fields read well at a phone's width, so its column is a phone's width and the gap is
+   small, and the results take the rest */
+@media (min-width: 1280px) {
+	:root {
+		--form-column: 20rem;
+		--column-gap: 1.5rem;
+	}
+
+	.calculator {
+		grid-template-columns: var(--form-column) minmax(0, 1fr);
+		column-gap: var(--column-gap);
+		align-items: start;
+	}
+
+	.choices {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0 var(--space-4);
+	}
+
+	.choices.stack {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* A wider form column and gap once that table still fits beside them */
+@media (min-width: 1440px) {
+	:root {
+		--form-column: 25rem;
+		--column-gap: 4.5rem;
+	}
+}
+
+/* Only where a pointer can hover: on a touch screen a hover style sticks after a tap */
+@media (hover: hover) {
+	a:hover {
+		color: var(--accent-strong);
+		text-decoration-thickness: 0.16em;
+	}
+
+	.site-name:hover {
+		color: var(--ink);
+		text-decoration: underline;
+	}
+
+	.options summary:hover .summary-name,
+	.help-topics summary:hover .summary-name,
+	.file-contents summary:hover .summary-name {
+		color: var(--accent-strong);
+		text-decoration-thickness: 0.16em;
+	}
+
+	.button {
+		transition: background-color var(--transition);
+	}
+
+	.button:hover {
+		color: var(--on-accent);
+		background: var(--accent-strong);
+	}
+
+	.button.secondary:hover {
+		color: var(--accent-strong);
+		background: var(--surface);
+		border-color: var(--accent-strong);
+	}
+}
+
+@media (forced-colors: active) {
+	/* The browser's own radios and tick boxes, which forced colours draw well */
+	.choice input {
+		appearance: auto;
+	}
+
+	.choice input::before {
+		display: none;
+	}
+
+	/* Windows contrast mode drops backgrounds and shadows, so the filled button needs an edge */
+	.button {
+		border-color: ButtonText;
+	}
+}

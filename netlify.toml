@@ -1,0 +1,37 @@
+[build]
+  command = "npm run build"
+  publish = "build"
+
+# Node is the version in .nvmrc and .node-version; change all three together.
+# NPM_VERSION pins npm too, since a lockfile written by a newer npm can fail
+# under an older one.
+[build.environment]
+  NODE_VERSION = "26.13.1"
+  NPM_VERSION = "11"
+
+# No link on the site needs a referrer, and the app uses none of the device
+# features listed. The pages work out every figure in the browser and no form
+# posts to a server, so a form submitted before a page has started does nothing.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "accelerometer=(), bluetooth=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Content-Security-Policy = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+
+# The font's name carries no hash, so a browser may keep it for good only while
+# a changed font takes a new file name, in src/app.html and src/app.css as well.
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, immutable, max-age=31536000"
+
+# Files under /_app/immutable carry a hash of their contents in their name, so
+# a browser may keep them for good. adapter-static writes no cache rules.
+[[headers]]
+  for = "/_app/immutable/*"
+  [headers.values]
+    Cache-Control = "public, immutable, max-age=31536000"

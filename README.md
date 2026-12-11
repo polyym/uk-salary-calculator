@@ -1,0 +1,69 @@
+# uk-salary-calculator
+
+Five UK take-home pay calculators, built with SvelteKit as a static site. It is live at https://uksalarycalculator.tax.
+
+The site existed before this repository: it was developed in a private repository, since deleted, and was never hosted publicly. This repository starts from the site as it stood at its first public release, without that history.
+
+## What it does
+
+Each calculator works out a tax year of payslips as a payroll would make them, in 2024 to 2025, 2025 to 2026 or 2026 to 2027. It shows income tax, National Insurance, student loans, pension and take-home pay, and sets the tax the payslips take against the tax owed for the year. Pay can be weekly, two-weekly, four-weekly or monthly.
+
+Income tax uses the rates of the place chosen under "Where you pay income tax": Scotland, or England, Wales and Northern Ireland. A tax code that is typed in must agree with that choice: a code starting with S needs Scotland, and with Scotland chosen every code starts with S but NT and the emergency code, such as 1257L M1. The emergency code has no S anywhere in the UK, so with Scotland chosen its payslips take tax at the rates for England, Wales and Northern Ireland, while the tax owed for the year is at the Scottish rates.
+
+The home page, `/`, lists the five calculators. The nav at the top of every page links home and to each calculator:
+
+- Take-home, `/take-home`: take-home pay from a yearly salary, and a table of take-home pay at common salaries.
+- Hourly, `/hourly`: take-home pay from an hourly rate and the hours worked each week, the same every week.
+- Target, `/required-salary`: the lowest yearly salary whose take-home pay for the year is at least 12 times a monthly amount.
+- Two jobs, `/two-jobs`: take-home pay from two jobs, or a job and a pension, each with its own tax code, and from both together.
+- Years, `/year-comparison`: take-home pay on one salary in two tax years, and the change between them.
+
+Under its results every calculator has a Download as CSV button. The file has one row for each payday of the tax year, for a spreadsheet or a data tool, and the browser makes it: nothing is sent. Two jobs puts both jobs in one file and Years both tax years. Every file has the same columns in the same order, named in lower case with underscores, such as `take_home_pay`. `PAYSLIPS_CSV_COLUMNS` in `src/lib/calculators/payslips-csv.ts` defines them once, for the file and for "What the file contains" under the button, which lists them with the file's format.
+
+Every calculator takes a tax code, student loans and a pension, and works out the tax code when that field is blank. Every calculator but Target also takes a bonus and overtime, and on weekly, two-weekly or four-weekly pay the date of a payday, which shows whether the year has an extra payday.
+
+It does not cover a tax code that HMRC changes part way through the year. Years pays a bonus only with an ordinary payday. The section "How the figures are worked out" on each calculator gives its rules, the year's income tax rates and what else it leaves out.
+
+The footer of every page links to `/about`, which gives the sources of the figures, and `/privacy`. Nothing a visitor enters leaves the browser. The only thing the site keeps there is the theme choice.
+
+The site is meant to be found: `robots.txt` allows every page, `/sitemap.xml` lists them, and each page has a canonical address, a description and structured data. `SITE_URL` in `src/lib/constants.ts` holds the address they are built from.
+
+The design is called Civic, with a light and a dark theme and a switch between them. The comment at the top of `src/app.css` records its decisions.
+
+## Running it locally
+
+It needs Node 26, the version in `.nvmrc`.
+
+```sh
+npm ci
+npm run dev
+```
+
+Then open http://localhost:5173.
+
+### Checks
+
+```sh
+npm run format:check
+npm run lint
+npm run check
+npm test
+npm run build
+npm run test:e2e
+```
+
+The browser tests build the site and run it in Chromium, at a desktop size and a phone size. Install that browser once on each machine with `npx playwright install chromium`.
+
+`npm run format` and `npm run lint:fix` correct what they can. The Tests workflow runs the unit tests, the type check, lint, the formatting check, the build and the browser tests on every push and pull request to `main`. The zizmor workflow checks the workflows themselves on the same pushes and pull requests; with zizmor installed, `zizmor .` runs that check on your own machine.
+
+## Deploying
+
+Netlify builds and deploys each push to `main`, with the settings in `netlify.toml`, and builds a preview of each pull request. The Tests and zizmor workflows report on each push but cannot stop a deploy; only a failed build does. Run every check above before pushing.
+
+`/_app/version.json` on the live site names the commit it was built from.
+
+To put an earlier deploy back live, open the project's Deploys list on Netlify, choose that deploy and press Publish deploy. The switch is instant, with no rebuild.
+
+## Environment variables
+
+None.
