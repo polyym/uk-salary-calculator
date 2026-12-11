@@ -24,9 +24,11 @@ Every calculator takes a tax code, student loans and a pension, and works out th
 
 It does not cover a tax code that HMRC changes part way through the year. Years pays a bonus only with an ordinary payday. The section "How the figures are worked out" on each calculator gives its rules, the year's income tax rates and what else it leaves out.
 
-The footer of every page links to `/about`, which gives the sources of the figures, and `/privacy`. Nothing a visitor enters leaves the browser. The only thing the site keeps there is the theme choice.
+The footer of every page links to `/about`, which gives the sources of the figures and how to get in touch, and `/privacy`. Nothing a visitor enters leaves the browser. The only thing the site keeps there is the theme choice.
 
-The site is meant to be found: `robots.txt` allows every page, `/sitemap.xml` lists them, and each page has a canonical address, a description and structured data. `SITE_URL` in `src/lib/constants.ts` holds the address they are built from.
+The site is meant to be found: `robots.txt` allows every page, `/sitemap.xml` lists them, and each page has a canonical address, a description and structured data. `SITE_URL` in `src/lib/constants.ts` holds the address they are built from. Netlify also serves the site at https://uk-salary-calculator.netlify.app, and a rule in `netlify.toml` redirects that address to the same page on the real one.
+
+The site has applied to show adverts from Google AdSense and shows none yet. So that Google can confirm who owns the site, each page carries the AdSense account number in a meta tag, and `/ads.txt` names Google as the seller of the site's advert space under the same account. No page loads anything from Google. `ADSENSE_PUBLISHER_ID` in `src/lib/constants.ts` holds the number.
 
 The design is called Civic, with a light and a dark theme and a switch between them. The comment at the top of `src/app.css` records its decisions.
 

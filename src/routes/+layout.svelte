@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { SiteBar } from '#lib/components/index.ts';
-	import { REPOSITORY_URL } from '#lib/constants.ts';
+	import { ADSENSE_PUBLISHER_ID, REPOSITORY_URL } from '#lib/constants.ts';
 	import { watchTheme } from '#lib/stores/theme.svelte.ts';
 	import '../app.css';
 
@@ -24,6 +24,11 @@
 		document.body.classList.add('started');
 	});
 </script>
+
+<!-- Google reads this line to confirm who owns the site. It is text only and loads nothing -->
+<svelte:head>
+	<meta name="google-adsense-account" content={ADSENSE_PUBLISHER_ID} />
+</svelte:head>
 
 <!-- The first thing Tab reaches. <main> takes the focus, so that Tab carries on from there -->
 <a class="skip-link" href="#main">Skip to main content</a>

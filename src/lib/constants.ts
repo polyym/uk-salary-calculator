@@ -8,6 +8,12 @@ export const SITE_URL = 'https://uksalarycalculator.tax';
 export const REPOSITORY_URL = 'https://github.com/polyym/uk-salary-calculator';
 
 /**
+ * Names the site's Google AdSense account. It is public: the root layout writes it into every
+ * page's head and /ads.txt serves it, so that Google can confirm who owns the site.
+ */
+export const ADSENSE_PUBLISHER_ID = 'ca-pub-7575397764645271';
+
+/**
  * Names the localStorage entry that keeps the visitor's theme choice. The script in src/app.html
  * reads the same entry before the page is drawn, so the name is written there as well.
  */

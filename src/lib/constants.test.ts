@@ -1,6 +1,7 @@
 import type { PayFrequency } from './tax-years.ts';
 import { describe, expect, it } from 'vitest';
 import {
+	ADSENSE_PUBLISHER_ID,
 	CODE_STEP_FALL_PENCE,
 	DAYS_IN_52_WEEKS,
 	DEFAULT_HOURS_PER_WEEK_HUNDREDTHS,
@@ -36,6 +37,13 @@ import {
 	WEEKLY_FREE_PAY_BLOCK_PENCE,
 	WEEKS_PER_YEAR
 } from './constants.ts';
+
+describe('ADSENSE_PUBLISHER_ID', () => {
+	// The form Google gives an account number in. /ads.txt takes the "ca-" off the front
+	it('should be ca-pub- and 16 digits', () => {
+		expect(ADSENSE_PUBLISHER_ID).toMatch(/^ca-pub-\d{16}$/);
+	});
+});
 
 describe('MAX_GROSS_PENCE', () => {
 	it('should keep the largest product of pay and a rate exact', () => {

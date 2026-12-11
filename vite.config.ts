@@ -2,8 +2,9 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
-// A commit's full hash: forty hexadecimal characters
-const COMMIT_PATTERN = /^[0-9a-f]{40}$/;
+// A commit's full hash in hexadecimal: forty characters, or sixty-four in a repository that
+// names its commits with SHA-256, as this one does
+const COMMIT_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 
 // The two of Svelte's accessibility checks that are wrong for a table the styles can lay out as a
 // list, each with the files it is wrong for

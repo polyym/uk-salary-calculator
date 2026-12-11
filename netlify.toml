@@ -9,6 +9,16 @@
   NODE_VERSION = "26.13.1"
   NPM_VERSION = "11"
 
+# Netlify also serves the site at its own subdomain, which would be a second
+# copy of every page. The rule names that one host, so a deploy preview, which
+# has a host of its own, is not sent away. The address in "to" is SITE_URL in
+# src/lib/constants.ts; change both together.
+[[redirects]]
+  from = "https://uk-salary-calculator.netlify.app/*"
+  to = "https://uksalarycalculator.tax/:splat"
+  status = 301
+  force = true
+
 # No link on the site needs a referrer, and the app uses none of the device
 # features listed. The pages work out every figure in the browser and no form
 # posts to a server, so a form submitted before a page has started does nothing.

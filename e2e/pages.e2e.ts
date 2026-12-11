@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { SITE_URL } from '#lib/constants.ts';
+import { ADSENSE_PUBLISHER_ID, SITE_URL } from '#lib/constants.ts';
 import { must } from '#lib/testing.ts';
 import { expectNoViolations } from './audit.ts';
 import { openPage } from './open-page.ts';
@@ -83,8 +83,14 @@ const PAGES: readonly {
 
 for (const { path, nav, link, title, isCalculator } of PAGES) {
 	test(`${path} loads with its title and nav link, a working skip link, no error and no sideways scroll`, async ({
-		page
+		page,
+		baseURL
 	}) => {
+		// The Privacy page says that every file comes from the site's own address
+		const origins = new Set<string>();
+		page.on('request', (request) => {
+			origins.add(new URL(request.url()).origin);
+		});
 		const errors: string[] = [];
 		page.on('pageerror', (error) => {
 			errors.push(error.message);
@@ -104,6 +110,11 @@ for (const { path, nav, link, title, isCalculator } of PAGES) {
 			`${SITE_URL}${path}`
 		);
 		await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
+		// The line Google reads to confirm who owns the site. The locator fails on a second one
+		await expect(page.locator('meta[name="google-adsense-account"]')).toHaveAttribute(
+			'content',
+			ADSENSE_PUBLISHER_ID
+		);
 
 		// Its own link, and no other on the page, is marked as the current page
 		const landmark =
@@ -156,6 +167,7 @@ for (const { path, nav, link, title, isCalculator } of PAGES) {
 			FOCUS_RING_REACH_PX
 		);
 		expect(errors).toEqual([]);
+		expect([...origins]).toEqual([baseURL]);
 	});
 
 	// Each theme has its own colours, so each is audited. The page follows the device's setting
@@ -221,6 +233,27 @@ test('/sitemap.xml lists each page once, by its canonical address', async ({ req
 		(match) => match.groups?.address
 	);
 	expect(addresses).toEqual(PAGES.map(({ path }) => `${SITE_URL}${path}`));
+});
+
+// Google reads a page as the server sends it, before any script runs. The pattern matches each
+// whole meta tag of that name
+test('every page is served with the AdSense account in it once', async ({ request }) => {
+	for (const { path } of PAGES) {
+		const response = await request.get(path);
+		const html = await response.text();
+		expect(html.match(/<meta name="google-adsense-account"[^>]*>/g)).toEqual([
+			`<meta name="google-adsense-account" content="${ADSENSE_PUBLISHER_ID}"/>`
+		]);
+	}
+});
+
+test('/ads.txt is one line of plain text that names the AdSense account', async ({ request }) => {
+	const response = await request.get('/ads.txt');
+	expect(response.status()).toBe(200);
+	expect(response.headers()['content-type']).toMatch(/^text\/plain\b/);
+	expect(await response.text()).toBe(
+		`google.com, ${ADSENSE_PUBLISHER_ID.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`
+	);
 });
 
 // The error page marks no nav link and has no summary, so it is checked for its heading, its

@@ -28,6 +28,15 @@
 		pages, the font and the scripts all come from this address.
 	</p>
 
+	<h2>Adverts</h2>
+	<p>
+		The site has applied to show adverts from Google AdSense, to pay for its running. None is shown
+		yet, and no page loads anything from Google. Each page carries the site's AdSense account number
+		as a line of text, and the site serves a file at /ads.txt with the same number, so that Google
+		can confirm who owns the site. Before the first advert is shown, this page will say what
+		changes, and you will be asked before any advertising cookie is set.
+	</p>
+
 	<h2>Your theme choice</h2>
 	<p>
 		When you choose System, Light or Dark with the theme switch, your browser keeps that choice in
