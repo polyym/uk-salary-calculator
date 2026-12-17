@@ -1,6 +1,12 @@
 <script lang="ts">
 	import { SEO } from '#lib/components/index.ts';
-	import { CONTACT_EMAIL, REPOSITORY_URL, SITE_NAME, THEME_STORAGE_KEY } from '#lib/constants.ts';
+	import {
+		CONTACT_EMAIL,
+		PRIVACY_UPDATED_DATE,
+		REPOSITORY_URL,
+		SITE_NAME,
+		THEME_STORAGE_KEY
+	} from '#lib/constants.ts';
 </script>
 
 <SEO
@@ -12,6 +18,10 @@
 <h1>Privacy</h1>
 
 <div class="prose">
+	<p>
+		Last updated: {PRIVACY_UPDATED_DATE}. This page may change, and the date says when it last did.
+	</p>
+
 	<h2>The figures you enter</h2>
 	<p>
 		Every figure is worked out in your browser, on your own device. The site's own code sends the
@@ -127,14 +137,30 @@
 		<a href="https://www.netlify.com/privacy/">privacy statement</a> says how it handles data.
 	</p>
 
+	<h2>If you email</h2>
+	<p>
+		An email to <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a> gives polyym your address and what
+		you write. polyym uses them only to answer you and to deal with what you raise, and keeps them no
+		longer than that takes. The legal basis is polyym's legitimate interest in answering people who write
+		to it. An email provider holds the mailbox. You can object to this use, or ask polyym to delete your
+		messages, at any time.
+	</p>
+	<p>
+		If you report a fault through GitHub instead, the issue is public and
+		<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">
+			GitHub's privacy statement
+		</a> applies.
+	</p>
+
 	<h2>Who is responsible, and your rights</h2>
 	<p>
 		polyym runs this site and decides how it uses personal data. Where the consent message is shown,
 		the advertising cookies are used only with your consent, and you can withdraw it at any time.
 		The site's own code keeps no record of its visitors, and the site has no accounts and no
-		analytics of its own. Netlify's logs are described above, and Google gives polyym totals of how
-		often adverts were shown and clicked. What the advertising cookies collect is held by Google and
-		the companies named in the message, and
+		analytics of its own. Netlify, not polyym, keeps the logs described above. The legal basis for
+		them is polyym's legitimate interest in running the site securely, and you can object to that
+		use. Google gives polyym totals of how often adverts were shown and clicked. What the
+		advertising cookies collect is held by Google and the companies named in the message, and
 		<a href="https://policies.google.com/privacy">Google's privacy policy</a> says how to ask Google for
 		a copy of your data, or to have it corrected or deleted. Google and Netlify are companies in the United
 		States, and what they receive may be held there.

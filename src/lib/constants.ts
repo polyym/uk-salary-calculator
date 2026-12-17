@@ -17,6 +17,19 @@ export const SITE_AUTHOR = 'polyym';
 export const CONTACT_EMAIL = 'hello@uksalarycalculator.tax';
 
 /**
+ * Gives the day the Terms page last changed, as the page shows it. Change it with every edit
+ * that changes what the page means, and leave it for one that only corrects a word.
+ */
+export const TERMS_UPDATED_DATE = '17 December 2026';
+
+/**
+ * Gives the day the Privacy page last changed, as the page shows it. Change it with every edit
+ * that changes what the page means, and leave it for one that only corrects a word. It is apart
+ * from the Terms page's date, since either page can change without the other.
+ */
+export const PRIVACY_UPDATED_DATE = '17 December 2026';
+
+/**
  * Names the site's Google AdSense account. It is public: the root layout writes it into every
  * page's head and /ads.txt serves it, so that Google can confirm who owns the site, and the
  * advert script's address and each advert carry it.

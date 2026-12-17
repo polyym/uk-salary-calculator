@@ -11,7 +11,8 @@ const PATHS = [
 	...GUIDES.map(({ href }) => href),
 	'/about',
 	'/contact',
-	'/privacy'
+	'/privacy',
+	'/terms'
 ];
 
 /**

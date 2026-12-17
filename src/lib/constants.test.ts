@@ -29,6 +29,7 @@ import {
 	PAYDAYS_PER_YEAR,
 	PAYE_UNITS_PER_PENNY,
 	PENCE_PER_POUND,
+	PRIVACY_UPDATED_DATE,
 	SHARE_STEP_BP,
 	SITE_URL,
 	TAX_CODE_BLOCK_SIZE,
@@ -37,6 +38,7 @@ import {
 	TAX_TABLE_MONTHS,
 	TAX_TABLE_WEEKS,
 	TENTHS_PER_PENNY,
+	TERMS_UPDATED_DATE,
 	WEEKLY_FREE_PAY_BLOCK_PENCE,
 	WEEKS_PER_YEAR
 } from './constants.ts';
@@ -59,6 +61,19 @@ describe('ADVERT_SLOT_ID', () => {
 describe('CONTACT_EMAIL', () => {
 	it("should be an address at the site's own domain", () => {
 		expect(CONTACT_EMAIL.split('@')).toEqual(['hello', new URL(SITE_URL).hostname]);
+	});
+});
+
+describe('the dates the Terms and Privacy pages last changed', () => {
+	// A day with no leading zero, a month's full name and a four-digit year, as the pages print
+	// a date: 17 December 2026
+	it.for<{ page: string; updatedDate: string }>([
+		{ page: 'Terms', updatedDate: TERMS_UPDATED_DATE },
+		{ page: 'Privacy', updatedDate: PRIVACY_UPDATED_DATE }
+	])("should write the $page page's date as a day, a month and a year", ({ updatedDate }) => {
+		expect(updatedDate).toMatch(
+			/^(?:[1-9]|[12]\d|3[01]) (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/
+		);
 	});
 });
 

@@ -21,9 +21,9 @@
    beside the site name and the links have the row under them, with one more patch below 360px
    to keep them in that row. The first row wraps, so that at large text the switch drops under
    the site name.
-   The footer names the maker and links to the guides, the About, Contact and Privacy pages and
-   the source code. Those pages are prose, in one column of readable lines, and a guide's tables
-   are no wider than their columns need.
+   The footer names the maker and links to the guides, the About, Contact, Privacy and Terms
+   pages and the source code. Those pages are prose, in one column of readable lines, and a
+   guide's tables are no wider than their columns need.
    The home page and each calculator end with one advert from Google, above the footer, in a box
    that keeps room for it, so that an advert that arrives late moves nothing. It is never under
    Calculate or Download as CSV: the help or a table comes between, and beside the form the
@@ -953,10 +953,12 @@ button {
 	padding-bottom: var(--space-5);
 }
 
+/* The links sit closer together than the list sits to the maker's name, so that the five links
+   to pages share a row on a 375px phone */
 .site-foot ul {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0 var(--space-5);
+	gap: 0 var(--space-4);
 	list-style: none;
 }
 

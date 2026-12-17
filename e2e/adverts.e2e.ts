@@ -19,6 +19,7 @@ const PLAIN_PATHS = [
 	'/about',
 	'/contact',
 	'/privacy',
+	'/terms',
 	'/no-such-page'
 ];
 

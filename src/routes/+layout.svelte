@@ -18,7 +18,8 @@
 		{ href: GUIDES_PATH, label: 'Guides' },
 		{ href: '/about', label: 'About' },
 		{ href: '/contact', label: 'Contact' },
-		{ href: PRIVACY_PATH, label: 'Privacy' }
+		{ href: PRIVACY_PATH, label: 'Privacy' },
+		{ href: '/terms', label: 'Terms' }
 	];
 
 	// One rule for everything of Google's. A page has an advert, Google's script and the button

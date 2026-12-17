@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { ADSENSE_PUBLISHER_ID, ADSENSE_SCRIPT_URL, SITE_URL } from '#lib/constants.ts';
+import {
+	ADSENSE_PUBLISHER_ID,
+	ADSENSE_SCRIPT_URL,
+	PRIVACY_UPDATED_DATE,
+	SITE_URL,
+	TERMS_UPDATED_DATE
+} from '#lib/constants.ts';
 import { must } from '#lib/testing.ts';
 import { ADVERT_PATHS } from '#lib/tools.ts';
 import { expectNoViolations } from './audit.ts';
@@ -121,6 +127,13 @@ const PAGES: readonly {
 		nav: 'About this site',
 		link: 'Privacy',
 		title: 'Privacy: UK salary calculator',
+		kind: 'prose'
+	},
+	{
+		path: '/terms',
+		nav: 'About this site',
+		link: 'Terms',
+		title: 'Terms: UK salary calculator',
 		kind: 'prose'
 	}
 ];
@@ -336,6 +349,37 @@ test('every page is served with a description of its own', async ({ request }) =
 		);
 	}
 	expect(descriptions.size).toBe(PAGES.length);
+});
+
+// A page that can change says when it last did. Each date is a constant that is changed with the
+// page's meaning
+for (const { path, heading, updatedDate } of [
+	{ path: '/privacy', heading: 'Privacy', updatedDate: PRIVACY_UPDATED_DATE },
+	{ path: '/terms', heading: 'Terms', updatedDate: TERMS_UPDATED_DATE }
+]) {
+	test(`${path} has its heading, the date it last changed and no structured data`, async ({
+		page
+	}) => {
+		await openPage(page, path);
+		const main = page.getByRole('main');
+		await expect(main.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible();
+		await expect(main.getByText(`Last updated: ${updatedDate}.`)).toBeVisible();
+		// Structured data tells a search engine what a calculator or a guide is. These pages are
+		// neither
+		await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+	});
+}
+
+test("/privacy has a section on email, with a link to GitHub's privacy statement", async ({
+	page
+}) => {
+	await openPage(page, '/privacy');
+	const main = page.getByRole('main');
+	await expect(main.getByRole('heading', { level: 2, name: 'If you email' })).toBeVisible();
+	await expect(main.getByRole('link', { name: "GitHub's privacy statement" })).toHaveAttribute(
+		'href',
+		'https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement'
+	);
 });
 
 test('a page links to the icons, and each is served in its type and size', async ({
