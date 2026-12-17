@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { TaxYear } from '#lib/tax-years.ts';
+	import { SCOTTISH_INCOME_TAX_GUIDE } from '#lib/guides/guides.ts';
 	import { incomeTaxRateRows } from '#lib/income-tax-rates.ts';
 	import { formatRateBp, formatWholePounds } from '#lib/money.ts';
 	import { employerRatesUrl } from '#lib/tax-years.ts';
@@ -60,6 +61,11 @@
 			<a href="https://www.gov.scot/publications/scottish-income-tax-rates-and-bands/">
 				Scottish Income Tax: rates and bands
 			</a>, which gives the Scottish rates and bands for each year.
+		</p>
+		<p>
+			The guide
+			<a href={SCOTTISH_INCOME_TAX_GUIDE.href}>{SCOTTISH_INCOME_TAX_GUIDE.title}</a> gives the bands by
+			salary and compares take-home pay in Scotland with the rest of the UK.
 		</p>
 	</div>
 </details>

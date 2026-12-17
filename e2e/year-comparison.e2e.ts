@@ -46,9 +46,81 @@ test('should show the change table for a salary, the earlier year first', async 
 		await expectNoSidewaysScroll(page);
 		await expectTablesToFit(page);
 	}
+	// The list of the two years and the change has no averages, so it has no button for them.
+	// Each year's own table has one, in the year's closed row
+	await expect(page.getByRole('columnheader')).toHaveCount(3);
+	await expect(page.getByRole('button', { name: /other periods/ })).toHaveCount(0);
 
 	// The result is a new state with new content, so audit it as well
 	await expectNoViolations(page);
+});
+
+test('should keep each year’s full results in a closed row that a click or a key opens', async ({
+	page
+}) => {
+	await openPage(page, '/year-comparison');
+	await page.getByLabel('Yearly salary').fill('36000');
+	await page.getByLabel('First tax year').selectOption('2025 to 2026');
+	await page.getByLabel('Second tax year').selectOption('2026 to 2027');
+	await page.getByRole('button', { name: 'Calculate' }).click();
+
+	// £36,000.00 on monthly pay, as the unit tests of the take-home results work it by hand for
+	// 2026 to 2027: £2,453.44 on most payslips and £29,442.08 for the year. The rates that reach
+	// this salary are the same in 2025 to 2026
+	const earlier = page.getByRole('region', { name: '2025 to 2026', exact: true });
+	const later = page.getByRole('region', { name: '2026 to 2027', exact: true });
+	for (const year of [earlier, later]) {
+		await expect(year.locator('details')).not.toHaveAttribute('open');
+		await expect(year.locator('summary')).toHaveText(
+			'Full breakdown £2,453.44 a month, £29,442.08 a year, tax code 1257L'
+		);
+		await expect(year.getByRole('table')).toBeHidden();
+	}
+
+	// A click opens one row and leaves the other closed
+	await toggleSection(earlier, 'Full breakdown');
+	await expect(earlier.locator('details')).toHaveAttribute('open');
+	await expect(
+		page.getByRole('table', { name: '2025 to 2026: pay and deductions by period' })
+	).toBeVisible();
+	await expect(
+		page.getByRole('heading', { name: '2025 to 2026: tax owed for the year' })
+	).toBeVisible();
+	await expect(later.locator('details')).not.toHaveAttribute('open');
+
+	// The keyboard reaches the other row and opens it, with Enter here and the space bar in the
+	// test of the two jobs, whose rows are the same
+	await later.locator('summary').focus();
+	await page.keyboard.press('Enter');
+	await expect(later.locator('details')).toHaveAttribute('open');
+	const laterHeadline = page.getByRole('region', { name: '2026 to 2027: take-home pay' });
+	await expect(laterHeadline.getByText('£2,453.44')).toBeVisible();
+	await expect(laterHeadline.getByText('£29,442.08')).toBeVisible();
+
+	// Open, each row holds a table, which on a phone is a list as the table above it is
+	for (const width of [PHONE_WIDTH_PX, REFLOW_WIDTH_PX]) {
+		await page.setViewportSize({ width, height: PHONE_HEIGHT_PX });
+		await expectNoSidewaysScroll(page);
+		await expectTablesToFit(page);
+	}
+	// Each year's list keeps its own averages behind its own button, so showing one year's
+	// leaves the other's hidden
+	await earlier.getByRole('button', { name: 'Show other periods (averages)' }).click();
+	await expect(earlier.getByRole('columnheader', { name: 'Daily Average' })).toBeVisible();
+	await expect(later.getByRole('button', { name: 'Show other periods (averages)' })).toBeVisible();
+	await expect(later.getByRole('columnheader', { name: 'Daily Average' })).toHaveCount(0);
+
+	// The open rows are a new state, so audit it in each theme
+	await expectNoViolations(page);
+	await page.emulateMedia({ colorScheme: 'dark' });
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+	await expectNoViolations(page);
+
+	// A new calculation builds the results again, so the rows opened above are closed
+	await page.getByRole('button', { name: 'Calculate' }).click();
+	for (const year of [earlier, later]) {
+		await expect(year.locator('details')).not.toHaveAttribute('open');
+	}
 });
 
 test('should show a bonus column in each year, paid on a payday both years have', async ({
@@ -72,7 +144,10 @@ test('should show a bonus column in each year, paid on a payday both years have'
 	await expect(paidWith.locator('option', { hasText: /Extra payday/ })).toHaveCount(0);
 
 	await page.getByRole('button', { name: 'Calculate' }).click();
-	// Each year pays the bonus, so each year's table has its column
+	// Each year pays the bonus, so each year's table, in the row under the year, has its column
+	for (const year of ['2025 to 2026', '2026 to 2027']) {
+		await toggleSection(page.getByRole('region', { name: year, exact: true }), 'Full breakdown');
+	}
 	await expect(page.getByRole('columnheader', { name: /Bonus payday/ })).toHaveCount(2);
 
 	await expectNoViolations(page);
@@ -132,8 +207,11 @@ test('should compare two years on the Scottish rates, which differ between them'
 	);
 	for (const year of ['2025 to 2026', '2026 to 2027']) {
 		const results = page.getByRole('region', { name: year, exact: true });
-		await expect(results).toContainText('Payslips use tax code S1257L, worked out by the page.');
-		await expect(results).toContainText('Income tax is at the rates for Scotland.');
+		await expect(results.locator('summary')).toContainText('tax code S1257L');
+		await toggleSection(results, 'Full breakdown');
+		const headline = results.getByRole('region', { name: `${year}: take-home pay` });
+		await expect(headline).toContainText('Payslips use tax code S1257L, worked out by the page.');
+		await expect(headline).toContainText('Income tax is at the rates for Scotland.');
 	}
 
 	await page.setViewportSize({ width: REFLOW_WIDTH_PX, height: PHONE_HEIGHT_PX });

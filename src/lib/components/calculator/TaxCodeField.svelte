@@ -25,7 +25,7 @@
 	let field: { read: () => Result<TaxCode | undefined>; focus: () => void };
 	let text = $state('');
 
-	// An emergency code has no S, in Scotland too
+	// The standard emergency code has no S, in Scotland too
 	const examples = $derived(isScottish ? 'S1257L or 1257L M1' : '1257L or 1257L M1');
 
 	/**

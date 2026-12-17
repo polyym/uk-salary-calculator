@@ -7,6 +7,7 @@
 	import PensionHelp from '#lib/components/calculator/PensionHelp.svelte';
 	import StudentLoanHelp from '#lib/components/calculator/StudentLoanHelp.svelte';
 	import TaxCodeHelp from '#lib/components/calculator/TaxCodeHelp.svelte';
+	import { GUIDES_PATH } from '#lib/guides/guides.ts';
 	import { formatWholePounds } from '#lib/money.ts';
 	import { taxCodeFromAllowance } from '#lib/payroll/tax-code.ts';
 
@@ -29,15 +30,20 @@
      would need a flag to leave out -->
 <section class="help" aria-labelledby="help-heading">
 	<h2 id="help-heading">How the figures are worked out</h2>
+	<p>
+		Estimates for employees on National Insurance category letter A, not company directors. Not tax
+		advice.
+	</p>
 	<div class="help-topics">
-		<HelpTopic title="General points" isOpen>
+		<HelpTopic title="General points">
 			<li>
 				The answer is the lowest yearly salary, in whole pounds, whose year of take-home pay is at
 				least 12 times the monthly amount you want.
 			</li>
 			<li>
-				Tax moves by a few pence from month to month, so one month can fall a little short while the
-				year meets the target. On monthly pay, the results name any such month.
+				Tax can differ from month to month, so one month can fall a little short while the year
+				meets the target. On monthly pay, the results say how many payslips fall short and by how
+				much at most.
 			</li>
 			<li>
 				The search uses a year with no extra payday. Some tax years have 53 weekly, 27 two-weekly or
@@ -51,6 +57,9 @@
 			</li>
 			<PayslipPoints />
 			<CoveragePoints {taxYear} />
+			<li>
+				The <a href={GUIDES_PATH}>guides</a> explain tax codes, Scottish income tax and student loan repayments.
+			</li>
 		</HelpTopic>
 		<IncomeTaxRatesHelp {taxYear} />
 		<TaxCodeHelp {taxYear} {isScottish} />

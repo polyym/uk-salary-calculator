@@ -13,7 +13,7 @@
 
 <SEO
 	title="About: {SITE_NAME}"
-	description="What this calculator is, where its tax rates come from, what it covers and what it leaves out, and how to ask a question or report a fault."
+	description="What this calculator is, how it works out its figures, where its tax rates come from, what it covers and what it leaves out."
 	path="/about"
 />
 
@@ -102,9 +102,6 @@
 
 	<h2>Contact</h2>
 	<p>
-		To ask about the site, or if a figure looks wrong or a page does not work, please
-		<a href="{REPOSITORY_URL}/issues">open an issue on GitHub</a>. For a fault, say what you
-		entered, what the page showed and what you expected, so that the fault can be found. An issue is
-		public, and GitHub asks for an account to open one.
+		The <a href="/contact">Contact page</a> says how to ask a question or report a fault.
 	</p>
 </div>

@@ -10,6 +10,7 @@ import {
 } from '#lib/errors.ts';
 import { LONG_DIGITS_TEXT, LONG_INPUT_TIMEOUT_MS, LONG_LETTERS_TEXT } from '#lib/testing.ts';
 import {
+	allowanceGoneAtPence,
 	checkTaxCodeForYear,
 	flatRateCodes,
 	freePayToDatePence,
@@ -651,6 +652,16 @@ describe('personalAllowanceAfterTaperPence', () => {
 			).toBe(allowancePence);
 		}
 	);
+});
+
+describe('allowanceGoneAtPence', () => {
+	// £100,000 + 2 × £12,570 = £125,140, the first income that leaves no allowance
+	it('should give the income at which the taper has taken the whole allowance', () => {
+		const goneAtPence = allowanceGoneAtPence(ALLOWANCE_AND_LIMIT);
+		expect(goneAtPence).toBe(12_514_000);
+		expect(personalAllowanceAfterTaperPence(goneAtPence, ALLOWANCE_AND_LIMIT)).toBe(0);
+		expect(personalAllowanceAfterTaperPence(goneAtPence - 1, ALLOWANCE_AND_LIMIT)).toBe(100);
+	});
 });
 
 describe('taxCodeFromAllowance', () => {

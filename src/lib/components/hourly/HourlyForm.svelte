@@ -76,7 +76,7 @@
 		bind:this={hoursPerWeekField}
 		id="hours-per-week"
 		label="Hours a week"
-		hint="The hours you work each week. The page takes them to be the same every week."
+		hint="Taken to be the same every week."
 		parse={readHoursPerWeek}
 		text={formatHundredths(DEFAULT_HOURS_PER_WEEK_HUNDREDTHS)}
 		inputmode="decimal"

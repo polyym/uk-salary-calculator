@@ -6,6 +6,7 @@ import {
 	TAX_CODE_S_WITHOUT_SCOTLAND_MESSAGE,
 	TAX_CODE_SCOTLAND_WITHOUT_S_MESSAGE
 } from '#lib/errors.ts';
+import { must } from '#lib/testing.ts';
 import { expectNoViolations } from './audit.ts';
 import { openPage } from './open-page.ts';
 import {
@@ -20,7 +21,9 @@ import { toggleSection } from './sections.ts';
 // The main flow, then an audit of each state that shows something new. The unit tests in src/lib
 // check the figures, and the rules of each module that has a test file beside it
 
-test('should show both jobs, their totals and the tax owed for two salaries', async ({ page }) => {
+test('should show both jobs’ totals and the tax owed, then each job in a closed row', async ({
+	page
+}) => {
 	await openPage(page, '/two-jobs');
 	const firstJob = page.getByRole('group', { name: 'Job 1', exact: true });
 	const secondJob = page.getByRole('group', { name: 'Job 2', exact: true });
@@ -32,12 +35,6 @@ test('should show both jobs, their totals and the tax owed for two salaries', as
 	await page.getByRole('button', { name: 'Calculate' }).click();
 
 	await expect(
-		page.getByRole('table', { name: 'Job 1: pay and deductions by period' })
-	).toBeVisible();
-	await expect(
-		page.getByRole('table', { name: 'Job 2: pay and deductions by period' })
-	).toBeVisible();
-	await expect(
 		page.getByRole('table', { name: 'Both jobs: pay and deductions for the year' })
 	).toBeVisible();
 	await expect(
@@ -48,6 +45,46 @@ test('should show both jobs, their totals and the tax owed for two salaries', as
 		/Take-home pay for both jobs is £[\d,.]+\s+for the year\./
 	);
 
+	// Both jobs together are what the page is for, so they come before either job's own results
+	const bothJobs = page.getByRole('region', { name: 'Both jobs together', exact: true });
+	const firstResults = page.getByRole('region', { name: 'Job 1', exact: true });
+	const secondResults = page.getByRole('region', { name: 'Job 2', exact: true });
+	const bothJobsBox = must(await bothJobs.boundingBox());
+	const firstResultsBox = must(await firstResults.boundingBox());
+	expect(bothJobsBox.y + bothJobsBox.height).toBeLessThanOrEqual(firstResultsBox.y);
+	expect(firstResultsBox.y).toBeLessThan(must(await secondResults.boundingBox()).y);
+
+	// Each job's results are in a closed row that names its payslip, its year and its tax code.
+	// £30,000.00 on monthly pay takes the whole allowance, as the unit test of the common salaries
+	// works it by hand. £8,000.00 on weekly pay is £153.85 a week, £8,000.20 over 52 weeks, and BR
+	// takes 20% of the pay to date in whole pounds: £30.80 in most weeks and £1,600.00 in the year
+	await expect(firstResults.locator('summary')).toHaveText(
+		'Full breakdown £2,093.44 a month, £25,122.08 a year, tax code 1257L'
+	);
+	await expect(secondResults.locator('summary')).toHaveText(
+		'Full breakdown £123.05 a week, £6,400.20 a year, tax code BR'
+	);
+	const firstTable = page.getByRole('table', { name: 'Job 1: pay and deductions by period' });
+	const secondTable = page.getByRole('table', { name: 'Job 2: pay and deductions by period' });
+	for (const job of [firstResults, secondResults]) {
+		await expect(job.locator('details')).not.toHaveAttribute('open');
+	}
+	await expect(firstTable).toBeHidden();
+	await expect(secondTable).toBeHidden();
+	// The results with each job's row closed are a new state, so audit it
+	await expectNoViolations(page);
+
+	// A click opens one row and the keyboard the other, with the space bar here and Enter in the
+	// test of the tax years, whose rows are the same
+	await toggleSection(firstResults, 'Full breakdown');
+	await expect(firstResults.locator('details')).toHaveAttribute('open');
+	await expect(firstTable).toBeVisible();
+	await expect(secondTable).toBeHidden();
+	await secondResults.locator('summary').focus();
+	await page.keyboard.press('Space');
+	await expect(secondResults.locator('details')).toHaveAttribute('open');
+	await expect(secondTable).toBeVisible();
+
 	// The results are wider than the empty form, so check a phone's widths as well, where no
 	// table scrolls sideways in its box
 	for (const width of [PHONE_WIDTH_PX, REFLOW_WIDTH_PX]) {
@@ -55,8 +92,17 @@ test('should show both jobs, their totals and the tax owed for two salaries', as
 		await expectNoSidewaysScroll(page);
 		await expectTablesToFit(page);
 	}
+	// On a phone each job's list shows the year and the job's own payslip, and keeps the averages
+	// behind a button. Both jobs together have one yearly column, so no button
+	await expect(firstTable.getByRole('columnheader', { name: 'Monthly Payslip' })).toBeVisible();
+	await expect(secondTable.getByRole('columnheader', { name: 'Weekly Payslip' })).toBeVisible();
+	await expect(secondTable.getByRole('columnheader')).toHaveCount(2);
+	await expect(bothJobs.getByRole('button', { name: /other periods/ })).toHaveCount(0);
+	await secondResults.getByRole('button', { name: 'Show other periods (averages)' }).click();
+	await expect(secondTable.getByRole('columnheader')).toHaveCount(6);
+	await expect(firstTable.getByRole('columnheader')).toHaveCount(2);
 
-	// The result is a new state with new content, so audit it as well
+	// The open rows are a new state with new content, so audit it as well
 	await expectNoViolations(page);
 });
 
@@ -138,6 +184,13 @@ test('should show every option in both jobs, and none of a pension', async ({ pa
 	const firstJob = page.getByRole('group', { name: 'Job 1', exact: true });
 	await expect(firstJob.getByRole('group', { name: 'Pension', exact: true })).toBeVisible();
 	await page.getByRole('button', { name: 'Calculate' }).click();
+	// Each job's table is in its row, which starts closed
+	for (const job of ['Job 1', 'Job 2']) {
+		await toggleSection(page.getByRole('region', { name: job, exact: true }), 'Full breakdown');
+	}
+	await expect(
+		page.getByRole('table', { name: 'Job 2: pay and deductions by period' })
+	).toBeVisible();
 	await expect(
 		page
 			.getByRole('table', { name: 'Job 1: pay and deductions by period' })
@@ -180,8 +233,12 @@ test('should show the notes on National Insurance, loans and Plan 5', async ({ p
 	const bothJobs = page.getByRole('region', { name: 'Both jobs together', exact: true });
 	await expect(bothJobs.getByText(/You pay National Insurance in both jobs\./)).toBeVisible();
 	await expect(bothJobs.getByText(/already\s+taken\./)).toBeVisible();
-	// One note in each job, as Plan 5 repayments began after this tax year
-	await expect(page.getByText(/Plan 5 repayments began on 6 April 2026, so/)).toHaveCount(2);
+	// One note in each job's row, as Plan 5 repayments began after this tax year
+	for (const job of ['Job 1', 'Job 2']) {
+		const results = page.getByRole('region', { name: job, exact: true });
+		await toggleSection(results, 'Full breakdown');
+		await expect(results.getByText(/Plan 5 repayments began on 6 April 2026, so/)).toBeVisible();
+	}
 
 	await expectNoViolations(page);
 });
@@ -227,9 +284,17 @@ test('should give both jobs Scottish codes from one choice above them', async ({
 	// Scottish basic band, £16,956.00, so job 2 starts in the intermediate band and takes SD0
 	const firstResults = page.getByRole('region', { name: 'Job 1', exact: true });
 	const secondResults = page.getByRole('region', { name: 'Job 2', exact: true });
-	await expect(firstResults).toContainText('Payslips use tax code S1257L, worked out by the page.');
-	await expect(secondResults).toContainText('Payslips use tax code SD0, worked out by the page.');
-	await expect(secondResults).toContainText('Income tax is at the rates for Scotland.');
+	await expect(firstResults.locator('summary')).toContainText('tax code S1257L');
+	await expect(secondResults.locator('summary')).toContainText('tax code SD0');
+	await toggleSection(firstResults, 'Full breakdown');
+	await toggleSection(secondResults, 'Full breakdown');
+	const firstHeadline = page.getByRole('region', { name: 'Job 1: take-home pay' });
+	const secondHeadline = page.getByRole('region', { name: 'Job 2: take-home pay' });
+	await expect(firstHeadline).toContainText(
+		'Payslips use tax code S1257L, worked out by the page.'
+	);
+	await expect(secondHeadline).toContainText('Payslips use tax code SD0, worked out by the page.');
+	await expect(secondHeadline).toContainText('Income tax is at the rates for Scotland.');
 	await expect(
 		page
 			.getByRole('region', { name: 'Both jobs: tax owed for the year' })
@@ -246,7 +311,13 @@ test('should give both jobs Scottish codes from one choice above them', async ({
 	await expect(secondJob.getByText(TAX_CODE_SCOTLAND_WITHOUT_S_MESSAGE)).toBeVisible();
 	await secondCode.fill('SBR');
 	await page.getByRole('button', { name: 'Calculate' }).click();
-	await expect(secondResults).toContainText('Payslips use tax code SBR, the code you entered.');
+	// A new calculation builds the results again, so the rows opened above are closed
+	await expect(secondResults.locator('summary')).toContainText('tax code SBR');
+	for (const job of [firstResults, secondResults]) {
+		await expect(job.locator('details')).not.toHaveAttribute('open');
+	}
+	await toggleSection(secondResults, 'Full breakdown');
+	await expect(secondHeadline).toContainText('Payslips use tax code SBR, the code you entered.');
 
 	await page.setViewportSize({ width: REFLOW_WIDTH_PX, height: PHONE_HEIGHT_PX });
 	await expectNoSidewaysScroll(page);

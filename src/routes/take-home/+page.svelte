@@ -43,6 +43,7 @@
 />
 
 <h1>{HEADING}</h1>
+<p class="lead">See your net pay from a yearly salary, payslip by payslip.</p>
 
 <div class="calculator">
 	<TakeHomeForm

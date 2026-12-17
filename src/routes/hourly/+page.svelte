@@ -15,7 +15,7 @@
 	const PATH = '/hourly';
 	const HEADING = 'Hourly wage calculator';
 	const DESCRIPTION =
-		'Enter your hourly rate and weekly hours to see your pay after income tax and National Insurance. Covers Scotland and the rest of the UK.';
+		'Turn an hourly rate and weekly hours into a yearly salary, and see your take-home pay after income tax and National Insurance. Scottish rates included.';
 
 	// The year and the nation in the form's fields, which can differ from those last calculated
 	let pickedTaxYear = $state(TAX_YEARS[0]);
@@ -42,6 +42,7 @@
 />
 
 <h1>{HEADING}</h1>
+<p class="lead">Turn an hourly rate into a yearly salary and take-home pay.</p>
 
 <div class="calculator">
 	<HourlyForm

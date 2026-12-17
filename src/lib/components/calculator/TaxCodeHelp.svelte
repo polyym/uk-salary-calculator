@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { TaxYear } from '#lib/tax-years.ts';
+	import { TAX_CODES_GUIDE } from '#lib/guides/guides.ts';
 	import { formatRateBp } from '#lib/money.ts';
 	import { flatRateCodes, taxCodeFromAllowance } from '#lib/payroll/tax-code.ts';
 	import HelpTopic from './HelpTopic.svelte';
@@ -19,7 +20,7 @@
 	const fullAllowanceCode = $derived(
 		taxCodeFromAllowance(taxYear.personalAllowancePence, taxYear, isScottish).label
 	);
-	// The emergency code is the same across the UK and never starts with S
+	// The standard emergency code is the same across the UK and has no S
 	const emergencyCode = $derived(
 		taxCodeFromAllowance(taxYear.personalAllowancePence, taxYear, false).label
 	);
@@ -37,14 +38,15 @@
 	{#if isScottish}
 		<li>
 			A Scottish taxpayer's code starts with S, such as {fullAllowanceCode}, and uses the Scottish
-			rates. With Scotland chosen, the page takes only NT, the emergency code and codes that start
-			with S.
+			rates. With Scotland chosen, the page takes only NT, the standard emergency code and codes
+			that start with S.
 		</li>
 		<li>
-			An emergency code has no S, in Scotland too: it is {emergencyCode} followed by W1, M1 or X, and
-			it works out each payday on its own, as if it were the first of the year. Because the code has no
-			S, payslips on it take tax at the rates for England, Wales and Northern Ireland. The tax owed for
-			the year is still at the Scottish rates, and the results show the difference.
+			A code that ends in W1, M1 or X is an emergency code. It works out each payday on its own, as
+			if it were the first of the year. The standard emergency code is {emergencyCode} followed by W1,
+			M1 or X, for the whole UK. As it has no S, its payslips take tax at the rates for England, Wales
+			and Northern Ireland. The tax owed for the year is still at the Scottish rates, and the results
+			show the difference. A code that starts with S and ends in W1, M1 or X uses the Scottish rates.
 		</li>
 	{:else}
 		<li>
@@ -67,4 +69,8 @@
 			income tax".
 		</li>
 	{/if}
+	<li>
+		The guide <a href={TAX_CODES_GUIDE.href}>{TAX_CODES_GUIDE.title}</a> explains each part of a code
+		and how to check yours.
+	</li>
 </HelpTopic>

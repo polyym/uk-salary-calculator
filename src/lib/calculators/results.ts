@@ -95,7 +95,7 @@ export interface PayResults {
 	readonly hasEarlyBonus: boolean;
 	/**
 	 * True when a Scottish taxpayer's payslips take tax on the rest-of-UK bands, as they do on the
-	 * emergency code, which has no S
+	 * standard emergency code, which has no S
 	 */
 	readonly isScottishOnRestOfUkBands: boolean;
 }
@@ -385,7 +385,8 @@ export function layOutResults(
 			bonus.paydayNumber < payslips.length &&
 			taxCode.isCumulative &&
 			(taxCode.kind === 'suffix' || taxCode.kind === 'k'),
-		// With Scotland chosen only NT and the emergency code have no S, and NT charges no band
+		// With Scotland chosen only NT and the standard emergency code have no S, and NT charges no
+		// band
 		isScottishOnRestOfUkBands:
 			input.isScottish === true && taxCode.kind !== 'no-tax' && !isOnScottishBands(taxCode)
 	};

@@ -1,4 +1,4 @@
-import type { PayrollInput, Payslip } from '#lib/payroll/payroll.ts';
+import type { PayrollInput } from '#lib/payroll/payroll.ts';
 import type { TaxCode } from '#lib/payroll/tax-code.ts';
 import type { Result } from '#lib/result.ts';
 import type { TaxYear } from '#lib/tax-years.ts';
@@ -24,7 +24,11 @@ import { formatWholePounds } from '#lib/money.ts';
 import { runPayrollYear } from '#lib/payroll/payroll.ts';
 import { reliefAtSourceSharesBp } from '#lib/payroll/pension.ts';
 import { studentLoanFigures } from '#lib/payroll/student-loans.ts';
-import { checkTaxCodeForYear, isOnScottishBands } from '#lib/payroll/tax-code.ts';
+import {
+	allowanceGoneAtPence,
+	checkTaxCodeForYear,
+	isOnScottishBands
+} from '#lib/payroll/tax-code.ts';
 import { incomeTaxBands } from '#lib/tax-years.ts';
 import { calculateTakeHome, type TakeHome } from './results.ts';
 
@@ -36,10 +40,6 @@ export interface RequiredSalaryInput extends Pick<
 	readonly monthlyTargetPence: number;
 }
 
-interface PaydayBelowTarget extends Payslip {
-	readonly shortfallPence: number;
-}
-
 interface RequiredSalary {
 	/** The lowest whole-pound yearly salary whose year of take-home pay meets the target */
 	readonly yearlySalaryPence: number;
@@ -47,10 +47,12 @@ interface RequiredSalary {
 	readonly yearlyTargetPence: number;
 	readonly takeHome: TakeHome;
 	/**
-	 * On monthly pay, the payslips whose take-home pay is below the monthly target, in order; none
-	 * on other pay frequencies, whose payslips are not a month's pay
+	 * On monthly pay, how many payslips take home less than the monthly target; 0 on other pay
+	 * frequencies, whose payslips are not a month's pay
 	 */
-	readonly paydaysBelowTarget: readonly PaydayBelowTarget[];
+	readonly paydaysBelowTargetCount: number;
+	/** The most by which one of those payslips falls below the target, and 0 with none */
+	readonly largestShortfallPence: number;
 }
 
 /** Holds the rates that apply side by side over one stretch of salary. */
@@ -146,21 +148,20 @@ export function findRequiredSalary(input: RequiredSalaryInput): Result<RequiredS
 	if (!takeHome.success) {
 		return takeHome;
 	}
+	const shortfallsPence =
+		payFrequency === 'monthly'
+			? takeHome.data.yearPayslips
+					.map(({ takeHomePence }) => monthlyTargetPence - takeHomePence)
+					.filter((shortfallPence) => shortfallPence > 0)
+			: [];
 	return {
 		success: true,
 		data: {
 			yearlySalaryPence: answerInput.yearlySalaryPence,
 			yearlyTargetPence,
 			takeHome: takeHome.data,
-			paydaysBelowTarget:
-				payFrequency === 'monthly'
-					? takeHome.data.yearPayslips
-							.filter(({ takeHomePence }) => takeHomePence < monthlyTargetPence)
-							.map((payslip) => ({
-								...payslip,
-								shortfallPence: monthlyTargetPence - payslip.takeHomePence
-							}))
-					: []
+			paydaysBelowTargetCount: shortfallsPence.length,
+			largestShortfallPence: Math.max(0, ...shortfallsPence)
 		}
 	};
 }
@@ -288,11 +289,8 @@ function gainBands(
 	];
 	switch (taxCode?.kind) {
 		case undefined: {
-			// The allowance runs out at the income limit plus twice the allowance, where all the pay is
-			// taxable (Income Tax Act 2007, section 35)
-			const taperBandRateBp = rateAtBp(
-				taxYear.taperThresholdPence + 2 * taxYear.personalAllowancePence
-			);
+			// Where the allowance runs out, all the pay is taxable
+			const taperBandRateBp = rateAtBp(allowanceGoneAtPence(taxYear));
 			return [
 				...atMainRate(
 					rateAtBp(taxYear.yearlyUpperEarningsLimitPence - taxYear.personalAllowancePence)

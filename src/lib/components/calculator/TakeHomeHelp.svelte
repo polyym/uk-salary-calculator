@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { TaxYear } from '#lib/tax-years.ts';
+	import { GUIDES_PATH } from '#lib/guides/guides.ts';
 	import { formatWholePounds } from '#lib/money.ts';
 	import { taxCodeFromAllowance } from '#lib/payroll/tax-code.ts';
 	import BonusHelp from './BonusHelp.svelte';
@@ -39,8 +40,12 @@
 
 <section class="help" aria-labelledby="help-heading">
 	<h2 id="help-heading">How the figures are worked out</h2>
+	<p>
+		Estimates for employees on National Insurance category letter A, not company directors. Not tax
+		advice.
+	</p>
 	<div class="help-topics">
-		<HelpTopic title="General points" isOpen>
+		<HelpTopic title="General points">
 			{@render children?.()}
 			{#if taxCodePoint === undefined}
 				<li>
@@ -61,6 +66,9 @@
 				has free pay of its own, which leaves some tax unpaid, and HMRC may collect it.
 			</li>
 			<CoveragePoints {taxYear} />
+			<li>
+				The <a href={GUIDES_PATH}>guides</a> explain tax codes, Scottish income tax and student loan repayments.
+			</li>
 		</HelpTopic>
 		<IncomeTaxRatesHelp {taxYear} />
 		<TaxCodeHelp {taxYear} {isScottish} />

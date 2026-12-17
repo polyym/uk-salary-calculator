@@ -15,7 +15,7 @@
 	const PATH = '/required-salary';
 	const HEADING = 'Required salary calculator';
 	const DESCRIPTION =
-		'Enter the monthly take-home pay you want and see the lowest salary that gives it after tax, in Scotland or the rest of the UK.';
+		'A reverse salary calculator: enter the monthly take-home pay you want and see the lowest salary that gives it after tax, in Scotland or the rest of the UK.';
 
 	// The year and the nation in the form's fields, which can differ from those last calculated
 	let pickedTaxYear = $state(TAX_YEARS[0]);
@@ -32,7 +32,7 @@
 </script>
 
 <SEO
-	title={`Required salary calculator UK: net to gross ${NEWEST_TAX_YEAR}`}
+	title={`Required salary calculator UK ${NEWEST_TAX_YEAR}: net to gross`}
 	description={DESCRIPTION}
 	path={PATH}
 	structuredData={calculatorStructuredData({
@@ -43,6 +43,7 @@
 />
 
 <h1>{HEADING}</h1>
+<p class="lead">Find the salary that gives the take-home pay you want.</p>
 
 <div class="calculator">
 	<RequiredSalaryForm
@@ -69,8 +70,13 @@
 			</p>
 
 			{#if calculation.input !== undefined && requiredSalaryResult?.success}
-				{@const { yearlySalaryPence, yearlyTargetPence, takeHome, paydaysBelowTarget } =
-					requiredSalaryResult.data}
+				{@const {
+					yearlySalaryPence,
+					yearlyTargetPence,
+					takeHome,
+					paydaysBelowTargetCount,
+					largestShortfallPence
+				} = requiredSalaryResult.data}
 				<section class="summary-panel" aria-labelledby="salary-heading">
 					<h2 id="salary-heading">The salary you need</h2>
 					<div class="summary-figures">
@@ -86,24 +92,27 @@
 						)}.
 					</p>
 				</section>
-				<section class="result-block" aria-labelledby="target-heading">
-					<h2 id="target-heading">Take-home pay against your target</h2>
-					{#if paydaysBelowTarget.length > 0}
+				<!-- Only monthly pay has payslips to set against a monthly target, and the search ends
+				     on a year that meets it. Monthly pay never has an extra payday, so the note about one
+				     shows for other pay alone -->
+				{#if calculation.input.payFrequency !== 'monthly'}
+					<div class="result-block">
+						<p class="note">The search uses a tax year with no extra payday.</p>
+					</div>
+				{:else if paydaysBelowTargetCount > 0}
+					<div class="result-block">
 						<p>
-							Tax moves by a few pence from month to month, so these payslips take home a little
-							less than your target. The year as a whole meets it.
+							Tax is not the same every month, so
+							{#if paydaysBelowTargetCount === 1}
+								1 of the {takeHome.yearPayslips.length} payslips takes home
+							{:else}
+								{paydaysBelowTargetCount} of the {takeHome.yearPayslips.length} payslips take home up
+								to
+							{/if}
+							{formatPence(largestShortfallPence)} less than your target. The year as a whole meets it.
 						</p>
-						<ul class="paydays">
-							{#each paydaysBelowTarget as payday (payday.paydayNumber)}
-								<li>
-									Month {payday.taxPeriod}: {formatPence(payday.takeHomePence)},
-									{formatPence(payday.shortfallPence)} below your target
-								</li>
-							{/each}
-						</ul>
-					{/if}
-					<p class="note">The search uses a tax year with no extra payday.</p>
-				</section>
+					</div>
+				{/if}
 				<section class="result-group" aria-labelledby="at-salary-heading">
 					<h2 id="at-salary-heading">
 						On a salary of {formatWholePounds(yearlySalaryPence)}
@@ -136,9 +145,3 @@
 		<RequiredSalaryHelp taxYear={pickedTaxYear} isScottish={pickedIsScottish} />
 	</div>
 </div>
-
-<style>
-	.paydays {
-		padding-left: var(--space-5);
-	}
-</style>

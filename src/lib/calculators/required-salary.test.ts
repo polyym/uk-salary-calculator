@@ -128,13 +128,14 @@ describe('findRequiredSalary', () => {
 		expect(requiredSalary.yearlySalaryPence).toBe(2_844_200);
 		expect(requiredSalary.yearlyTargetPence).toBe(2_400_000);
 		expect(requiredSalary.takeHome.year.takeHomePence).toBe(2_400_040);
-		expect(requiredSalary.paydaysBelowTarget).toEqual([]);
+		expect(requiredSalary.paydaysBelowTargetCount).toBe(0);
+		expect(requiredSalary.largestShortfallPence).toBe(0);
 	});
 
 	// Bisection alone lands on £30,059, and the scan, £118 wide on Plan 2 monthly, reaches back to
 	// £30,042, which takes home £25,104.32 against 12 × £2,092 = £25,104. Months 5 and 9 take home
 	// £2,091.86, 14 pence below the target, as their tax is £291.20 rather than £291
-	it('should scan back below the bisection and name the months below a target of £2,092 a month', () => {
+	it('should scan back below the bisection and count the months below a target of £2,092 a month', () => {
 		const requiredSalary = mustSucceed(
 			findRequiredSalary({
 				monthlyTargetPence: 209_200,
@@ -145,16 +146,34 @@ describe('findRequiredSalary', () => {
 		);
 		expect(requiredSalary.yearlySalaryPence).toBe(3_004_200);
 		expect(requiredSalary.takeHome.year.takeHomePence).toBe(2_510_432);
-		expect(
-			requiredSalary.paydaysBelowTarget.map(({ taxPeriod, takeHomePence, shortfallPence }) => ({
-				taxPeriod,
-				takeHomePence,
-				shortfallPence
-			}))
-		).toEqual([
-			{ taxPeriod: 5, takeHomePence: 209_186, shortfallPence: 14 },
-			{ taxPeriod: 9, takeHomePence: 209_186, shortfallPence: 14 }
-		]);
+		expect(requiredSalary.paydaysBelowTargetCount).toBe(2);
+		expect(requiredSalary.largestShortfallPence).toBe(14);
+	});
+
+	// Worked by hand on the Scottish rates, where the months fall short by different amounts and
+	// the first is not the largest. £17,290 pays £1,440.83 a month, £17,289.96 a year, with NI of
+	// 392.83 × 8% = 31.4264, so £31.43. S1257L frees £1,048.26 a month, so taxable pay to date is
+	// 392.57 × the month, cut to whole pounds, and tax to date is 20% of it less 1% of the starter
+	// band to date, £3,967 × the month ÷ 12, cut to the penny: £75.09, £150.38, £225.48, £300.77,
+	// £375.87, £451.16, £526.25, £601.55, £676.84, £751.94, £827.23 and £902.33. So months 2, 4, 6,
+	// 9 and 11 take £75.29 and month 8 takes £75.30, and take home £1,334.11 and £1,334.10, 6 and
+	// 7 pence below the target, while the other six take £75.09 or £75.10. The year takes home
+	// £17,289.96 − £902.33 − £377.16 = £16,010.47, at least 12 × £1,334.17 = £16,010.04. £17,289
+	// pays £1,440.75 a month: tax £4,709 × 20% − £39.67 = £902.13, NI 31.42 × 12 = £377.04, takes
+	// home £16,009.83
+	it('should count the months below a target and give the largest shortfall of them', () => {
+		const requiredSalary = mustSucceed(
+			findRequiredSalary({
+				monthlyTargetPence: 133_417,
+				payFrequency: 'monthly',
+				taxYear: YEAR_2026_TO_2027,
+				isScottish: true
+			})
+		);
+		expect(requiredSalary.yearlySalaryPence).toBe(1_729_000);
+		expect(requiredSalary.takeHome.year.takeHomePence).toBe(1_601_047);
+		expect(requiredSalary.paydaysBelowTargetCount).toBe(6);
+		expect(requiredSalary.largestShortfallPence).toBe(7);
 	});
 
 	// Other scan widths, each through a target where bisection alone lands above the answer and the
@@ -288,7 +307,7 @@ describe('findRequiredSalary', () => {
 
 	// Weekly payslips are not a month's pay, so none is set beside the monthly target, though each
 	// takes home less than it: weekly with both loans, £21,824 takes home £19,236.16 over 52 weeks
-	it('should name no payday below the target on weekly pay', () => {
+	it('should count no payday below the target on weekly pay', () => {
 		const requiredSalary = mustSucceed(
 			findRequiredSalary({
 				monthlyTargetPence: 160_300,
@@ -297,7 +316,7 @@ describe('findRequiredSalary', () => {
 				studentLoans: PLAN_2_AND_POSTGRADUATE
 			})
 		);
-		expect(requiredSalary.paydaysBelowTarget).toEqual([]);
+		expect(requiredSalary.paydaysBelowTargetCount).toBe(0);
 	});
 
 	// Monthly with Plan 2 and the postgraduate loan and a built code, take-home pay rises with the

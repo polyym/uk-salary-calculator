@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { SEO } from '#lib/components/index.ts';
 	import { SITE_NAME } from '#lib/constants.ts';
+	import { GUIDES } from '#lib/guides/guides.ts';
 	import { websiteStructuredData } from '#lib/structured-data.ts';
 	import { listTaxYearLabels, shortTaxYearLabel, TAX_YEARS } from '#lib/tax-years.ts';
 	import { TOOLS } from '#lib/tools.ts';
@@ -8,25 +9,20 @@
 
 <SEO
 	title={`${SITE_NAME} ${shortTaxYearLabel(TAX_YEARS[0])}: take-home pay after tax`}
-	description="Work out your take-home pay after income tax and National Insurance in England, Scotland, Wales and Northern Ireland. Free, and it runs in your browser."
+	description="Free UK salary calculator: see your take-home pay after income tax, National Insurance, pension and student loans, in Scotland or the rest of the UK."
 	path="/"
 	structuredData={websiteStructuredData()}
 />
 
 <h1>UK take-home pay calculators</h1>
 <p class="lead">
-	Each calculator works out a tax year of payslips as a payroll would make them, with income tax for
-	Scotland or for England, Wales and Northern Ireland.
-</p>
-<p class="lead">
-	It shows income tax, National Insurance, student loans, pension and take-home pay, and sets the
-	tax the payslips take against the tax owed for the year.
+	See your salary after tax. Each calculator builds the year payslip by payslip, as a payroll does.
 </p>
 
 <div class="home">
 	<section aria-labelledby="tools-heading">
 		<h2 id="tools-heading">Choose a calculator</h2>
-		<ul class="tools">
+		<ul class="page-links">
 			{#each TOOLS as tool (tool.href)}
 				<li>
 					<h3><a href={tool.href}>{tool.title}</a></h3>
@@ -62,6 +58,18 @@
 		</dl>
 	</section>
 
+	<section aria-labelledby="guides-heading">
+		<h2 id="guides-heading">Guides</h2>
+		<ul class="page-links">
+			{#each GUIDES as guide (guide.href)}
+				<li>
+					<h3><a href={guide.href}>{guide.title}</a></h3>
+					<p>{guide.summary}</p>
+				</li>
+			{/each}
+		</ul>
+	</section>
+
 	<section class="prose" aria-labelledby="for-heading">
 		<h2 id="for-heading">Who it is for</h2>
 		<p>
@@ -70,10 +78,12 @@
 			after tax, or to find the salary that gives the take-home pay you need.
 		</p>
 		<p>
-			The figures are worked out in your browser from the rates HMRC publishes. Nothing you enter
-			leaves your device, there is no account, and the site is free. <a href="/about">
-				About this calculator
-			</a> gives the sources.
+			The figures are worked out in your browser from the rates HMRC publishes. The site sends
+			nothing you enter anywhere and keeps none of it, there is no account, and it is free. Adverts
+			from Google pay for it: the
+			<!-- The root layout says why a link to the Privacy page loads a new document -->
+			<a href="/privacy" data-sveltekit-reload>Privacy page</a> says what they use.
+			<a href="/about">About this calculator</a> gives the sources.
 		</p>
 	</section>
 
@@ -105,30 +115,6 @@
 		margin-bottom: var(--space-4);
 	}
 
-	.tools {
-		list-style: none;
-		border-top: var(--edge) solid var(--rule-strong);
-	}
-
-	.tools li {
-		padding-block: var(--space-5);
-		border-bottom: 1px solid var(--rule);
-	}
-
-	.tools h3 {
-		font-size: var(--text-h2);
-	}
-
-	.tools a {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--target);
-	}
-
-	.tools p {
-		max-width: var(--measure);
-	}
-
 	.covers {
 		padding: var(--space-5);
 		background: var(--surface);
@@ -158,7 +144,7 @@
 		}
 
 		.home > .covers {
-			grid-row: 1 / span 3;
+			grid-row: 1 / span 4;
 			grid-column: 2;
 		}
 	}

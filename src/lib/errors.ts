@@ -17,11 +17,11 @@ export const TAX_CODE_S_WITHOUT_SCOTLAND_MESSAGE =
 	'A tax code starting with S is for Scotland. Choose Scotland under "Where you pay income tax", or take the S off the code.';
 
 /**
- * Turns away a code that does not start with S, other than NT and the emergency code, while
- * Scotland is chosen.
+ * Turns away a code that does not start with S, other than NT and the standard emergency code,
+ * while Scotland is chosen.
  */
 export const TAX_CODE_SCOTLAND_WITHOUT_S_MESSAGE =
-	'A tax code for Scotland starts with S, such as S1257L, unless it is the emergency code, such as 1257L M1. Add the S, or choose England, Wales or Northern Ireland under "Where you pay income tax".';
+	'A tax code for Scotland starts with S, such as S1257L, unless it is the standard emergency code, such as 1257L M1. Add the S, or choose England, Wales or Northern Ireland under "Where you pay income tax".';
 
 export const TAX_CODE_LETTER_O_MESSAGE = 'Tax codes use the number zero, not the letter O.';
 
@@ -88,7 +88,7 @@ export function taxCodeLetterMissingMessage(isScottish: boolean): string {
 /**
  * Shows how to write a tax code that the code pattern rejects for any other reason.
  * @param isScottish - True to give the examples the form takes while Scotland is chosen: codes
- *   that start with S, and the emergency code, which has no S in Scotland either
+ *   that start with S, and the standard emergency code, which has no S in Scotland either
  */
 export function taxCodeFormatMessage(isScottish: boolean): string {
 	const examples = isScottish ? 'S1257L, SK475, SBR or 1257L M1' : '1257L, K475, BR or 1257L M1';

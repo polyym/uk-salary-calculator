@@ -42,3 +42,10 @@ export const TOOLS: readonly Tool[] = [
 		summary: 'Compare take-home pay on the same salary in two tax years.'
 	}
 ];
+
+/**
+ * Lists the pages that show an advert and load Google's script for it: the home page and the
+ * calculators. Google's rules keep adverts off a page with little content, such as the error
+ * page, and keep its script off the Privacy page.
+ */
+export const ADVERT_PATHS: readonly string[] = ['/', ...TOOLS.map(({ href }) => href)];

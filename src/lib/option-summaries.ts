@@ -1,14 +1,18 @@
-// What each optional section of a form shows beside its name while it is closed: the value its
-// fields hold, in a few words. The labels here are the ones the fields themselves show.
+// What a section shows beside its name while it is closed. For an optional section of a form that
+// is the value its fields hold, in a few words, and the labels here are the ones the fields
+// themselves show. For a set of results it is the take-home pay and the tax code, and for a
+// table of salaries the lowest and the highest.
 
+import type { PayResults } from '#lib/calculators/results.ts';
 import type { OvertimeEntries, OvertimeMethod } from '#lib/payroll/overtime.ts';
 import type { PensionEntries, PensionType } from '#lib/payroll/pension.ts';
-import type { AmountPeriod, StudentLoanPlan } from '#lib/tax-years.ts';
+import type { AmountPeriod, PayFrequency, StudentLoanPlan } from '#lib/tax-years.ts';
 import { HUNDREDTHS_PER_WHOLE } from '#lib/constants.ts';
 import {
 	formatHundredths,
 	formatPence,
 	formatRateBp,
+	formatWholePounds,
 	parsePositivePounds,
 	parsePounds
 } from '#lib/money.ts';
@@ -54,7 +58,7 @@ const LOAN_LIST_FORMAT = new Intl.ListFormat('en-GB');
  */
 export function taxCodeSummary(text: string): string {
 	const trimmed = text.trim();
-	return trimmed === '' ? 'Blank: worked out by the page' : trimmed.toUpperCase();
+	return trimmed === '' ? 'Worked out by the page' : trimmed.toUpperCase();
 }
 
 /**
@@ -156,6 +160,37 @@ export function overtimeSummary({
 		return amount.data === 0 ? NOTHING_CHOSEN : amountEachPeriod(amount.data, amountPeriod);
 	}
 	return label;
+}
+
+/**
+ * Sums up a set of results that a page shows closed, such as one job's of two.
+ * @param payFrequency - How often the payslips behind the results come
+ * @returns The take-home pay of the payslip most paydays show, the year's take-home pay and the
+ *   tax code, such as "£2,453.44 a month, £29,442.08 a year, tax code 1257L". The spaces inside
+ *   each of the three parts are no-break spaces
+ */
+export function resultsSummary(
+	{ payslip, year, taxCode }: Pick<PayResults, 'payslip' | 'year' | 'taxCode'>,
+	payFrequency: PayFrequency
+): string {
+	// A no-break space keeps each part in one piece, so that a narrow row breaks after a comma and
+	// not inside an amount or the code
+	return [
+		amountEachPeriod(payslip.takeHomePence, payFrequency),
+		amountEachPeriod(year.takeHomePence, 'yearly'),
+		`tax code ${taxCode.label}`
+	]
+		.map((part) => part.replaceAll(' ', '\u{A0}'))
+		.join(', ');
+}
+
+/**
+ * Sums up a table of salaries.
+ * @param salariesPence - The salaries in whole pounds, held in pence, in any order. At least one
+ * @returns The lowest and the highest, such as "£20,000 to £100,000"
+ */
+export function salaryRangeSummary(salariesPence: readonly number[]): string {
+	return `${formatWholePounds(Math.min(...salariesPence))} to ${formatWholePounds(Math.max(...salariesPence))}`;
 }
 
 /** Gives an amount with how often it comes, such as "£200.00 a month". */

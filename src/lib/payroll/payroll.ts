@@ -70,8 +70,8 @@ export interface PayrollInput {
 	readonly isPensionIncome?: boolean;
 	/**
 	 * True for a Scottish taxpayer, whose built code starts with S and so uses the Scottish bands.
-	 * A typed emergency code has no S, and its payslips use the rest-of-UK bands. False or left
-	 * out for England, Wales and Northern Ireland
+	 * The standard emergency code, typed, has no S, and its payslips use the rest-of-UK bands.
+	 * False or left out for England, Wales and Northern Ireland
 	 */
 	readonly isScottish?: boolean;
 }

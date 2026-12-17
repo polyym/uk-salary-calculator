@@ -42,6 +42,9 @@
 	const listBelowRem = $derived(
 		Math.min(NAMES_COLUMN_REM + AMOUNTS_COLUMN_REM * columns.length, WIDEST_LIST_REM)
 	);
+	const hasAverages = $derived(columns.some(({ kind }) => kind === 'average'));
+	// Read by the list alone: the table shows every column whatever this holds
+	let areAveragesOpen = $state(false);
 
 	/**
 	 * Gives a column's place in the list a narrow screen shows: the averages come after the
@@ -60,16 +63,46 @@
      from its container (CSS Containment 3, on a container query's relative units).
      With large amounts or eight columns the table can still be wider than its place, so it
      sits in a region that scrolls sideways and that the keyboard can reach. The caption's text
-     is in a span that stays in view while the table scrolls under it -->
+     is in a span that stays in view while the table scrolls under it.
+     The list shows the year and the payslips, and keeps the averages back until the button
+     under those is pressed, so that a phone is not six blocks deep in figures -->
 <div class="table-place" style:font-size="{listBelowRem}rem">
+	<!-- Before the table in the page, so that a screen reader comes to the averages after the
+	     button that shows them. In the list it sits between the payslips and the averages:
+	     every average's place is past the number of columns, and no other block's is -->
+	{#if hasAverages}
+		<button
+			type="button"
+			class="other-periods"
+			aria-expanded={areAveragesOpen}
+			aria-controls="{idPrefix}results-table"
+			style:order={columns.length}
+			onclick={() => {
+				areAveragesOpen = !areAveragesOpen;
+			}}
+		>
+			<span class="summary-name">
+				{areAveragesOpen ? 'Hide other periods' : 'Show other periods (averages)'}
+			</span>
+		</button>
+	{/if}
 	<div class="table-scroll" role="region" aria-labelledby="{idPrefix}results-caption" tabindex="0">
-		<table class="amounts" role="table">
+		<table
+			class={['amounts', { 'averages-open': areAveragesOpen }]}
+			id="{idPrefix}results-table"
+			role="table"
+		>
 			<caption id="{idPrefix}results-caption"><span>{caption}</span></caption>
 			<thead role="rowgroup">
 				<tr role="row">
 					<td role="cell"></td>
 					{#each columns as column, index (index)}
-						<th scope="col" role="columnheader" style:--list-place={listPlace(index)}>
+						<th
+							class={{ average: column.kind === 'average' }}
+							scope="col"
+							role="columnheader"
+							style:--list-place={listPlace(index)}
+						>
 							{PERIOD_NAMES[column.period]}
 							{#if column.taxYearLabel !== undefined}
 								<span class="kind">{column.taxYearLabel}</span>
@@ -95,7 +128,11 @@
 					<tr class={{ total: line.label === TAKE_HOME_LABEL }} role="row">
 						<th scope="row" role="rowheader">{line.label}</th>
 						{#each line.valuesPence as valuePence, index (index)}
-							<td role="cell" style:--list-place={listPlace(index)}>
+							<td
+								class={{ average: columns[index].kind === 'average' }}
+								role="cell"
+								style:--list-place={listPlace(index)}
+							>
 								<!-- Shown in the list only, where the row's own name is out of sight. A screen
 								     reader has the name from the row's header, so it skips this copy -->
 								<span class="line-name" aria-hidden="true">{line.label}</span>
@@ -113,9 +150,12 @@
 
 <style>
 	/* The rules every table of amounts shares are in app.css. A container, so that the table
-	   can be laid out by the room it has, and the caption's text held to the region's width */
+	   can be laid out by the room it has, and the caption's text held to the region's width. A
+	   grid, which the list's blocks and the button between them are the items of */
 	.table-place {
 		container-type: inline-size;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		border: var(--edge) solid var(--rule-strong);
 	}
 
@@ -199,7 +239,9 @@
 		color: var(--ink-quiet);
 	}
 
-	.line-name {
+	/* Both are for the list alone */
+	.line-name,
+	.other-periods {
 		display: none;
 	}
 
@@ -211,22 +253,16 @@
 	}
 
 	/* The list, where the place is narrower than its font size: each column is a block under its
-	   heading, one line to a row. Every heading and amount is an item of one grid, put in its
-	   column's block by `order`: items of the same order keep the order they have in the page,
+	   heading, one line to a row. Every heading and amount is an item of the place's grid, put in
+	   its column's block by `order`: items of the same order keep the order they have in the page,
 	   which is the heading and then the lines from top to bottom. The selectors start at the
 	   table so that they outrank app.css's rules for a cell */
 	@container (max-width: 1em) {
 		/* A list never scrolls sideways, so the region has no box here, which takes it out of
-		   the keyboard's stops */
-		.table-scroll {
-			display: contents;
-		}
-
-		table {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr);
-		}
-
+		   the keyboard's stops. The table has none either, so that its parts and the button share
+		   the one grid */
+		.table-scroll,
+		table,
 		table thead,
 		table tbody,
 		table tr {
@@ -279,6 +315,31 @@
 			flex: 1 1 0;
 			white-space: normal;
 			text-align: left;
+		}
+	}
+
+	/* On a screen the list holds the averages back until its button is pressed. The button reads
+	   as a section's name does, as a link, and app.css has its hover style. The rule over it is
+	   the one over a block's heading. Its focus ring is drawn inside it, as the blocks on each
+	   side would cover a ring outside. Paper has no button to press, so print shows every block */
+	@media not print {
+		@container (max-width: 1em) {
+			.other-periods {
+				display: flex;
+				align-items: center;
+				min-height: 3.25rem;
+				padding: var(--space-2) var(--space-3);
+				text-align: left;
+				background: none;
+				border: 0;
+				border-top: var(--edge) solid var(--rule-strong);
+				outline-offset: calc(-1 * var(--edge-thick));
+				cursor: pointer;
+			}
+
+			table:not(.averages-open) .average {
+				display: none;
+			}
 		}
 	}
 </style>

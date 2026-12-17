@@ -58,7 +58,7 @@
 		bind:this={monthlyTargetField}
 		id="monthly-target"
 		label="Monthly take-home you want"
-		hint="The pay you want to reach your bank account each month, after tax and other deductions."
+		hint="After tax and other deductions."
 		parse={parsePositivePounds}
 		inputmode="decimal"
 	/>

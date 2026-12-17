@@ -2,8 +2,14 @@
 <html lang="en-GB">
 	<head>
 		<meta charset="utf-8" />
-		<link rel="icon" href="%sveltekit.assets%/favicon.png" />
-		<link rel="apple-touch-icon" href="%sveltekit.assets%/favicon.png" />
+		<!-- One drawing in four files: static/favicon.svg and three pictures of it. Redraw the three
+		     when the drawing changes. Its colours are --accent and --ink in src/app.css, and on a
+		     dark tab the SVG takes the dark theme's. The PNG is for search engines and for a
+		     browser that draws no SVG icon. /favicon.ico needs no line here: a browser asks for it
+		     by that name beside a file that is not a page, such as the sitemap -->
+		<link rel="icon" href="%sveltekit.assets%/favicon.png" type="image/png" sizes="192x192" />
+		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
 		<link
 			rel="preload"
 			href="%sveltekit.assets%/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2"

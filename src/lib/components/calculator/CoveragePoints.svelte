@@ -14,8 +14,10 @@
 <li>
 	Income tax uses the rates of the place chosen under "Where you pay income tax": Scotland, which
 	has its own rates and bands, or England, Wales and Northern Ireland, which share theirs. The one
-	exception is payslips on an emergency code, which "Tax code" below explains. National Insurance
-	and student loan repayments are the same across the UK.
+	exception is a Scottish taxpayer's payslips on the standard emergency code, which has no S: they
+	take tax at the rates for England, Wales and Northern Ireland. If you have more than one home,
+	choose where your main home is. National Insurance and student loan repayments are the same across
+	the UK.
 </li>
 <li>
 	The figures are for employees on National Insurance category letter A. They are not for company

@@ -1,15 +1,21 @@
+import type { PayFrequency } from './tax-years.ts';
 import { describe, expect, it } from 'vitest';
+import { calculateTakeHome } from './calculators/results.ts';
 import {
 	bonusSummary,
 	overtimeSummary,
 	pensionSummary,
+	resultsSummary,
+	salaryRangeSummary,
 	studentLoansSummary,
 	taxCodeSummary
 } from './option-summaries.ts';
+import { TAX_YEARS } from './tax-years.ts';
+import { must, mustSucceed } from './testing.ts';
 
 describe('taxCodeSummary', () => {
 	it('should say that the page works the code out for a blank field', () => {
-		expect(taxCodeSummary('  ')).toBe('Blank: worked out by the page');
+		expect(taxCodeSummary('  ')).toBe('Worked out by the page');
 	});
 
 	it('should give the text in capitals with no outer white space', () => {
@@ -178,5 +184,38 @@ describe('overtimeSummary', () => {
 		expect(overtimeSummary({ ...entries, method: 'lump-sum', amountText: '' })).toBe(
 			'A set amount'
 		);
+	});
+});
+
+describe('resultsSummary', () => {
+	// £36,000 paid monthly in 2026 to 2027, which the tests of calculateTakeHome work by hand: most
+	// payslips take home £3,000.00 less £390.40 of tax and £156.16 of NI, and the year takes home
+	// £36,000.00 less £4,684.00 and £1,873.92
+	const taxYear = must(TAX_YEARS.find(({ startYear }) => startYear === 2026));
+	const results = mustSucceed(
+		calculateTakeHome({ yearlySalaryPence: 3_600_000, payFrequency: 'monthly', taxYear })
+	);
+
+	it('should give the payslip, the year and the tax code, each in one piece', () => {
+		expect(resultsSummary(results, 'monthly').split(' ')).toEqual([
+			'£2,453.44\u{A0}a\u{A0}month,',
+			'£29,442.08\u{A0}a\u{A0}year,',
+			'tax\u{A0}code\u{A0}1257L'
+		]);
+	});
+
+	// The same results, as the pay frequency changes the words alone
+	it.for<[PayFrequency, string]>([
+		['four-weekly', 'every\u{A0}four\u{A0}weeks,'],
+		['two-weekly', 'every\u{A0}two\u{A0}weeks,'],
+		['weekly', 'a\u{A0}week,']
+	])('should say how often a %s payslip comes', ([payFrequency, words]) => {
+		expect(resultsSummary(results, payFrequency)).toContain(`£2,453.44\u{A0}${words} `);
+	});
+});
+
+describe('salaryRangeSummary', () => {
+	it('should give the lowest and the highest salary, in whatever order they come', () => {
+		expect(salaryRangeSummary([3_000_000, 10_000_000, 2_000_000])).toBe('£20,000 to £100,000');
 	});
 });

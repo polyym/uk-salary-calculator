@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+	<!-- A pound sign whose foot is the site's pay bar, with its last piece set apart: the part
+	     that is taken. One unit is one pixel at 16 pixels, and every straight edge is on a whole
+	     pixel. On a dark tab it takes the dark theme's colours -->
+	<style>
+		.ground { fill: #fff; }
+		.kept { fill: #0a4cad; }
+		.taken { fill: #0c1524; }
+		@media (prefers-color-scheme: dark) {
+			.ground { fill: #0c1524; }
+			.kept { fill: #93c0ff; }
+			.taken { fill: #fff; }
+		}
+	</style>
+	<rect class="ground" width="16" height="16"/>
+	<path class="kept" d="M2 14V11H4V9H2V7H4V4A3 3 0 0 1 7 1H9A3 3 0 0 1 12 4V6H10V4A1 1 0 0 0 9 3H8A1 1 0 0 0 7 4V7H9V9H7V11H8V14Z"/>
+	<rect class="taken" x="9" y="11" width="5" height="3"/>
+</svg>

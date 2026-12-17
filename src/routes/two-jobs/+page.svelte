@@ -12,6 +12,7 @@
 	import { TwoJobsForm, TwoJobsHelp } from '#lib/components/two-jobs/index.ts';
 	import { SEO } from '#lib/components/index.ts';
 	import { formatPence } from '#lib/money.ts';
+	import { resultsSummary } from '#lib/option-summaries.ts';
 	import { createCalculation } from '#lib/stores/calculation.svelte.ts';
 	import { calculatorStructuredData } from '#lib/structured-data.ts';
 	import { shortTaxYearLabel, TAX_YEARS } from '#lib/tax-years.ts';
@@ -45,6 +46,7 @@
 />
 
 <h1>{HEADING}</h1>
+<p class="lead">See how a second job, or a job and a pension, is taxed.</p>
 
 <div class="calculator">
 	<TwoJobsForm
@@ -90,23 +92,6 @@
 						{taxYear.label} tax year.
 					</p>
 				</section>
-				{#each jobs as job, index (index)}
-					{@const name = `Job ${String(index + 1)}`}
-					{@const idPrefix = `job-${String(index + 1)}-`}
-					{@const results = twoJobsResult.data.jobs[index]}
-					<section class="result-group" aria-labelledby="{idPrefix}heading">
-						<h2 id="{idPrefix}heading">{name}</h2>
-						<PayResults
-							input={{ ...job, taxYear, isScottish }}
-							{results}
-							isPlan5BeforeRepayments={results.isPlan5BeforeRepayments}
-							{idPrefix}
-							{name}
-							headingLevel={3}
-						/>
-					</section>
-				{/each}
-
 				<section class="result-group" aria-labelledby="both-jobs-heading">
 					<h2 id="both-jobs-heading">Both jobs together</h2>
 					<PayShares
@@ -153,6 +138,33 @@
 						headingLevel={3}
 					/>
 				</section>
+
+				<!-- Each job's own results start closed: both jobs together, above, are what the page
+				     is for -->
+				{#each jobs as job, index (index)}
+					{@const name = `Job ${String(index + 1)}`}
+					{@const idPrefix = `job-${String(index + 1)}-`}
+					{@const results = twoJobsResult.data.jobs[index]}
+					<section class="result-group" aria-labelledby="{idPrefix}heading">
+						<h2 id="{idPrefix}heading">{name}</h2>
+						<details>
+							<summary>
+								<span class="summary-name">Full breakdown</span>
+								<span class="summary-value">{resultsSummary(results, job.payFrequency)}</span>
+							</summary>
+							<div class="details-body">
+								<PayResults
+									input={{ ...job, taxYear, isScottish }}
+									{results}
+									isPlan5BeforeRepayments={results.isPlan5BeforeRepayments}
+									{idPrefix}
+									{name}
+									headingLevel={3}
+								/>
+							</div>
+						</details>
+					</section>
+				{/each}
 				<DownloadCsv
 					fileStem="two-jobs"
 					years={jobs.map(({ payFrequency }, index) => ({

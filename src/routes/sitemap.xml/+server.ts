@@ -1,9 +1,18 @@
 import { SITE_URL } from '#lib/constants.ts';
+import { GUIDES, GUIDES_PATH } from '#lib/guides/guides.ts';
 import { TOOLS } from '#lib/tools.ts';
 
 export const prerender = true;
 
-const PATHS = ['/', ...TOOLS.map(({ href }) => href), '/about', '/privacy'];
+const PATHS = [
+	'/',
+	...TOOLS.map(({ href }) => href),
+	GUIDES_PATH,
+	...GUIDES.map(({ href }) => href),
+	'/about',
+	'/contact',
+	'/privacy'
+];
 
 /**
  * Returns sitemap.xml, which lists every page by its canonical address. It gives no dates:

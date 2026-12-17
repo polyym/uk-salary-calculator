@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { calculatorStructuredData, websiteStructuredData } from './structured-data.ts';
+import {
+	articleStructuredData,
+	calculatorStructuredData,
+	websiteStructuredData
+} from './structured-data.ts';
 
 const SCRIPT_PATTERN = /^<script type="application\/ld\+json">(?<json>.*)<\/script>$/s;
 
@@ -62,6 +66,37 @@ describe('calculatorStructuredData', () => {
 		expect(readData(element)).toMatchObject({
 			name: '</script><script>alert(1)</script>',
 			description: 'a < b'
+		});
+	});
+});
+
+describe('articleStructuredData', () => {
+	it('should describe a free article by polyym that the site publishes', () => {
+		const element = articleStructuredData({
+			headline: 'What your tax code means',
+			description: 'What the number and the letters stand for.',
+			path: '/guides/tax-codes'
+		});
+		expect(readData(element)).toEqual({
+			'@context': 'https://schema.org',
+			'@type': 'Article',
+			headline: 'What your tax code means',
+			description: 'What the number and the letters stand for.',
+			url: 'https://uksalarycalculator.tax/guides/tax-codes',
+			mainEntityOfPage: 'https://uksalarycalculator.tax/guides/tax-codes',
+			isAccessibleForFree: true,
+			inLanguage: 'en-GB',
+			author: { '@type': 'Person', name: 'polyym', url: 'https://uksalarycalculator.tax/about' },
+			publisher: {
+				'@type': 'Organization',
+				name: 'UK salary calculator',
+				url: 'https://uksalarycalculator.tax/'
+			},
+			isPartOf: {
+				'@type': 'WebSite',
+				name: 'UK salary calculator',
+				url: 'https://uksalarycalculator.tax/'
+			}
 		});
 	});
 });

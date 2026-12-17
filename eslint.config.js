@@ -96,6 +96,13 @@ export default defineConfig(
 		rules: { 'unicorn/filename-case': 'off' }
 	},
 	{
+		// Google's script takes its work from queues on window. The page makes a queue where
+		// the script has not yet loaded, as Google's own code for a page does, and a browser
+		// test stands in for the script
+		files: ['src/lib/consent.ts', 'src/lib/components/AdUnit.svelte', 'e2e/adverts.e2e.ts'],
+		rules: { 'unicorn/no-global-object-property-assignment': 'off' }
+	},
+	{
 		files: ['**/*.test.ts'],
 		rules: {
 			// Tests routinely use throwaway promises

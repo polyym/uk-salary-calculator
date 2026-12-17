@@ -28,9 +28,12 @@ test('should show the working and the results table for an hourly rate', async (
 	await expect(page.getByRole('status')).toHaveText(
 		/£[\d,.]+ a year\. Take-home pay is\s+£[\d,.]+ on a payslip and\s+£[\d,.]+ for the year\./
 	);
-	// The working comes after the take-home pay and its table, which a phone then shows first
+	// The working comes after the take-home pay and its table, which a phone then shows first.
+	// The caption stands for the table, which is a list with no box of its own on a phone
 	const working = page.getByRole('heading', { name: 'Weekly and yearly pay' });
-	expect(must(await working.boundingBox()).y).toBeGreaterThan(must(await table.boundingBox()).y);
+	expect(must(await working.boundingBox()).y).toBeGreaterThan(
+		must(await table.locator('caption').boundingBox()).y
+	);
 
 	// The results are wider than the empty form, so check the narrowest phone width as well
 	await page.setViewportSize({ width: REFLOW_WIDTH_PX, height: PHONE_HEIGHT_PX });

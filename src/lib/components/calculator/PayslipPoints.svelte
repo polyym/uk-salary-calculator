@@ -11,5 +11,7 @@
 </li>
 <li>
 	Payslips can take more or less income tax than is owed for the year, and the page shows the
-	difference. HMRC may collect or repay it after the year ends, or may leave a small amount alone.
+	difference. HMRC may collect or repay it after the year ends, through a tax calculation letter
+	(P800) or a Simple Assessment letter sent between June and the end of November, or may leave a
+	small amount alone.
 </li>

@@ -29,6 +29,16 @@ import { toggleSection } from './sections.ts';
 // The main flow, then an audit of each state that shows something new. The unit tests in src/lib
 // check the figures, and the rules of each module that has a test file beside it
 
+const COLOR_SCHEMES: readonly ('light' | 'dark')[] = ['light', 'dark'];
+
+// A common Android phone's width, between the narrowest width checked and the usual phone's
+const NARROW_PHONE_WIDTH_PX = 360;
+const PHONE_WIDTHS_PX = [REFLOW_WIDTH_PX, NARROW_PHONE_WIDTH_PX, PHONE_WIDTH_PX];
+
+// The words on the button that a phone's list of results keeps its averages behind
+const SHOW_AVERAGES = 'Show other periods (averages)';
+const HIDE_AVERAGES = 'Hide other periods';
+
 test('should show the results table for a salary and bring the results into view', async ({
 	page
 }) => {
@@ -152,12 +162,19 @@ test('should offer and show the extra payday of a weekly year that has one', asy
 	await expect(extraPayday).toBeVisible();
 
 	// On a phone the table is a list, a block for each column. Each line has its name beside its
-	// amount, and the weekly payslips come before the averages, which the table has first
+	// amount. The year, the weekly payslip and the extra payday show, and the averages wait
+	// behind their button
 	await page.setViewportSize({ width: PHONE_WIDTH_PX, height: PHONE_HEIGHT_PX });
 	const table = page.getByRole('table', { name: 'Pay and deductions by period' });
 	await expect(
 		table.locator('td').getByText(TAKE_HOME_LABEL, { exact: true }).first()
 	).toBeVisible();
+	await expect(table.getByRole('columnheader')).toHaveCount(3);
+	await expect(table.getByRole('columnheader', { name: 'Weekly Payslip' })).toBeVisible();
+	await expect(extraPayday).toBeVisible();
+	// Once shown, the averages come after the weekly payslips, though the table has the monthly
+	// average first
+	await page.getByRole('button', { name: SHOW_AVERAGES }).click();
 	const firstAverage = page.getByRole('columnheader', { name: 'Monthly Average' });
 	expect(must(await extraPayday.boundingBox()).y).toBeLessThan(
 		must(await firstAverage.boundingBox()).y
@@ -191,6 +208,11 @@ test('should name the payslips the overriding limit held tax back on', async ({ 
 	await page.getByLabel('Tax code').fill('K2000');
 	await page.getByRole('button', { name: 'Calculate' }).click();
 	await expect(page.getByText(/month 1 to month 12 take less tax/)).toBeVisible();
+	// Each payslip takes £208.33, half of the month's £416.67 cut to the penny, which is £2,499.96
+	// over the year. £5,000.00 is below the personal allowance, so no tax is owed for the year
+	await expect(page.getByRole('region', { name: 'Tax owed for the year' })).toContainText(
+		'Overpaid: £2,499.96. Payslips take £2,499.96 more than the tax owed for the year. HMRC may repay it after the year ends, or may leave a small amount alone.'
+	);
 
 	await expectNoViolations(page);
 });
@@ -287,8 +309,7 @@ test('should show a column for the bonus payday and the pensionable tick', async
 	await page.setViewportSize(DESKTOP_WINDOW_PX);
 	await expectTablesToFit(page);
 	// On a phone the table is a list, which no column can widen: neither the page nor a table's
-	// own box scrolls sideways, down to the narrowest phone width. The tables of common salaries
-	// are on the page as well
+	// own box scrolls sideways, down to the narrowest phone width
 	for (const width of [PHONE_WIDTH_PX, REFLOW_WIDTH_PX]) {
 		await page.setViewportSize({ width, height: PHONE_HEIGHT_PX });
 		await expectNoSidewaysScroll(page);
@@ -449,6 +470,7 @@ test('should open a closed section to show a wrong field inside it, and move foc
 	await page.getByLabel('Yearly salary').fill('30000');
 	const form = page.locator('form');
 	const section = form.locator('details').filter({ has: page.getByLabel('Tax code') });
+	await expect(section.locator('summary')).toContainText('Worked out by the page');
 	await toggleSection(form, 'Tax code');
 	const taxCode = page.getByLabel('Tax code');
 	await taxCode.fill('d2');
@@ -587,7 +609,9 @@ test('should work out a Scottish salary on the Scottish rates', async ({ page })
 	await expect(headline).toContainText('Payslips use tax code S1257L, worked out by the page.');
 	await expect(headline).toContainText('Income tax is at the rates for Scotland.');
 	const taxOwed = page.getByRole('region', { name: 'Tax owed for the year' });
-	await expect(taxOwed).toContainText('Underpaid: £4.20.');
+	await expect(taxOwed).toContainText(
+		'Underpaid: £4.20. Payslips take £4.20 less than the tax owed for the year. HMRC may collect it after the year ends, or may leave a small amount alone.'
+	);
 	for (const [term, amount] of [
 		['Tax at 19% on £3,967.00', '£753.73'],
 		['Tax at 20% on £12,989.00', '£2,597.80'],
@@ -662,7 +686,7 @@ test('should work the emergency code on the rest-of-UK rates with Scotland chose
 	const help = page.getByRole('region', { name: 'How the figures are worked out' });
 	await help.getByRole('heading', { name: 'Tax code' }).click();
 	await expect(help).toContainText(
-		'Because the code has no S, payslips on it take tax at the rates for England, Wales and Northern Ireland.'
+		'As it has no S, its payslips take tax at the rates for England, Wales and Northern Ireland.'
 	);
 
 	await expectNoViolations(page);
@@ -717,10 +741,130 @@ test('should turn away a tax code that disagrees with where income tax is paid',
 	await expect(table).toBeVisible();
 });
 
-test('should show take-home pay at common salaries before any calculation', async ({ page }) => {
+test('should keep the averages behind one button on a phone, and show every column on a desktop', async ({
+	page
+}) => {
+	await openPage(page, '/take-home');
+	await page.getByLabel('Yearly salary').fill('36000');
+	await page.getByRole('button', { name: 'Calculate' }).click();
+	const table = page.getByRole('table', { name: 'Pay and deductions by period' });
+	const headers = table.getByRole('columnheader');
+	const button = page.getByRole('button', { name: /other periods/ });
+	// £36,000.00 on monthly pay, as the unit tests of the take-home results work it by hand: the
+	// year's take-home pay of £29,442.08 over 52 weeks is £566.19, the weekly average
+	const weeklyAverage = table.getByRole('cell', { name: '£566.19', exact: true });
+
+	// Beside the form the table has room for its six columns, so it has no button
+	await page.setViewportSize(DESKTOP_WINDOW_PX);
+	await expect(headers).toHaveCount(6);
+	await expect(weeklyAverage).toBeVisible();
+	await expect(button).toHaveCount(0);
+
+	// On a phone the list holds the year and the monthly payslip. The averages are out of sight
+	// and out of a screen reader's table until the button under those two is pressed
+	await page.setViewportSize({ width: PHONE_WIDTH_PX, height: PHONE_HEIGHT_PX });
+	await expect(button).toHaveAccessibleName(SHOW_AVERAGES);
+	await expect(button).toHaveAttribute('aria-expanded', 'false');
+	await expect(button).toHaveAttribute('aria-controls', must(await table.getAttribute('id')));
+	await expect(headers).toHaveCount(2);
+	await expect(table.getByRole('columnheader', { name: 'Yearly All payslips' })).toBeVisible();
+	const payslips = table.getByRole('columnheader', { name: 'Monthly Payslip' });
+	await expect(payslips).toBeVisible();
+	await expect(weeklyAverage).toHaveCount(0);
+	expect(must(await button.boundingBox()).y).toBeGreaterThan(must(await payslips.boundingBox()).y);
+	// A screen reader follows the page's own order, where the button is the control just before
+	// the table, so that the averages it shows come after it
+	await expect(table.locator('xpath=preceding::button[1]')).toHaveAccessibleName(SHOW_AVERAGES);
+
+	// A press shows the four averages under the button, which stays where it is
+	await button.scrollIntoViewIfNeeded();
+	const buttonY = must(await button.boundingBox()).y;
+	await button.click();
+	await expect(button).toHaveAccessibleName(HIDE_AVERAGES);
+	await expect(button).toHaveAttribute('aria-expanded', 'true');
+	await expect(headers).toHaveCount(6);
+	await expect(weeklyAverage).toBeVisible();
+	expect(must(await button.boundingBox()).y).toBe(buttonY);
+	expect(must(await weeklyAverage.boundingBox()).y).toBeGreaterThan(buttonY);
+
+	// The keyboard works the button as well. Tab reaches it from Calculate, the control before
+	// it, then Enter hides the averages and the space bar shows them
+	await page.getByRole('button', { name: 'Calculate' }).focus();
+	await page.keyboard.press('Tab');
+	await expect(button).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(button).toHaveAttribute('aria-expanded', 'false');
+	await expect(headers).toHaveCount(2);
+	await page.keyboard.press('Space');
+	await expect(button).toHaveAttribute('aria-expanded', 'true');
+	await expect(headers).toHaveCount(6);
+
+	// Paper has no button to press, so print shows every block even with the averages hidden
+	await button.click();
+	await expect(headers).toHaveCount(2);
+	await page.emulateMedia({ media: 'print' });
+	await expect(headers).toHaveCount(6);
+	await expect(button).toHaveCount(0);
+});
+
+test('should fit a phone and pass the audit with the averages hidden and shown', async ({
+	page
+}) => {
+	await openPage(page, '/take-home');
+	await page.getByLabel('Yearly salary').fill('36000');
+	await page.getByRole('button', { name: 'Calculate' }).click();
+	const headers = page
+		.getByRole('table', { name: 'Pay and deductions by period' })
+		.getByRole('columnheader');
+
+	// Hidden first, as the list starts, and then shown. Each is audited in each theme, which
+	// follows the device until the visitor chooses one
+	for (const areAveragesShown of [false, true]) {
+		await page.setViewportSize({ width: PHONE_WIDTH_PX, height: PHONE_HEIGHT_PX });
+		if (areAveragesShown) {
+			await page.getByRole('button', { name: SHOW_AVERAGES }).click();
+		}
+		for (const width of PHONE_WIDTHS_PX) {
+			await page.setViewportSize({ width, height: PHONE_HEIGHT_PX });
+			await expect(headers).toHaveCount(areAveragesShown ? 6 : 2);
+			await expectNoSidewaysScroll(page);
+			await expectTablesToFit(page);
+		}
+		for (const colorScheme of COLOR_SCHEMES) {
+			await page.emulateMedia({ colorScheme });
+			await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
+			await expectNoViolations(page);
+		}
+	}
+});
+
+test('should keep take-home pay at common salaries in a closed row, with its tables in the page', async ({
+	page,
+	request
+}) => {
+	// The figures come with the page as the server sends it, before any script runs. £30,000.00
+	// in 2026 to 2027, as the unit test of the table's rows works it by hand
+	const served = await request.get('/take-home');
+	expect(await served.text()).toContain('£25,122.08');
+
 	await openPage(page, '/take-home');
 	const region = page.getByRole('region', { name: 'Take-home pay at common salaries' });
-	// £30,000.00 in 2026 to 2027, as the unit test of the table's rows works it by hand
+	const row = region.locator('details');
+	await expect(row).not.toHaveAttribute('open');
+	// The row's name is still a heading, and beside it are the table's lowest and highest salaries
+	await expect(region.getByRole('heading', { level: 2 })).toHaveText(
+		'Take-home pay at common salaries'
+	);
+	await expect(region.locator('summary')).toHaveText(
+		'Take-home pay at common salaries £20,000 to £100,000'
+	);
+	// Closed, the row keeps its tables in the page, where none shows: one with the nations side
+	// by side, and one for each nation
+	await expect(region.locator('table')).toHaveCount(3);
+	await expect(region.getByRole('table')).toHaveCount(0);
+
+	await toggleSection(region, 'Take-home pay at common salaries');
+	await expect(row).toHaveAttribute('open');
 	await expect(region.getByRole('row', { name: /^£30,000/ }).getByRole('cell')).toHaveText([
 		'£2,093.44',
 		'£25,122.08',
@@ -732,15 +876,28 @@ test('should show take-home pay at common salaries before any calculation', asyn
 	// On a phone each nation has a table of its own, named for it, one under the other: the
 	// columns' heading row and the eight salaries
 	const NATION_TABLE_ROWS = 9;
+	// On a phone the range beside the row's name would wrap under it, so it is left out there
+	const range = region.getByText('£20,000 to £100,000');
 	await page.setViewportSize(DESKTOP_WINDOW_PX);
 	await expect(region.getByRole('row')).toHaveCount(WIDE_TABLE_ROWS);
-	for (const width of [PHONE_WIDTH_PX, REFLOW_WIDTH_PX]) {
+	await expect(range).toBeVisible();
+	for (const width of PHONE_WIDTHS_PX) {
 		await page.setViewportSize({ width, height: PHONE_HEIGHT_PX });
+		await expect(range).toBeHidden();
 		for (const nation of ['England, Wales and Northern Ireland', 'Scotland']) {
 			await expect(region.getByRole('table', { name: nation }).getByRole('row')).toHaveCount(
 				NATION_TABLE_ROWS
 			);
 		}
+		await expectNoSidewaysScroll(page);
 		await expectTablesToFit(page);
+	}
+
+	// The open row shows the tables, so audit it in each theme. The audit of every page covers
+	// the row closed
+	for (const colorScheme of COLOR_SCHEMES) {
+		await page.emulateMedia({ colorScheme });
+		await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
+		await expectNoViolations(page);
 	}
 });

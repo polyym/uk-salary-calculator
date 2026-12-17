@@ -30,14 +30,12 @@
 	{#if summary.taxDifferencePence > 0}
 		<p>
 			Underpaid: {differenceText}. Payslips take {differenceText} less than the tax owed for the year.
-			HMRC may collect it after the year ends, through a tax calculation letter (P800) or a Simple Assessment
-			letter sent between June and the end of November, or may leave a small amount alone.
+			HMRC may collect it after the year ends, or may leave a small amount alone.
 		</p>
 	{:else if summary.taxDifferencePence < 0}
 		<p>
 			Overpaid: {differenceText}. Payslips take {differenceText} more than the tax owed for the year.
-			HMRC may repay it after the year ends, through a tax calculation letter (P800) or a Simple Assessment
-			letter sent between June and the end of November, or may leave a small amount alone.
+			HMRC may repay it after the year ends, or may leave a small amount alone.
 		</p>
 	{/if}
 	{#if hasTypedTaxCode}

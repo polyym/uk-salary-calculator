@@ -21,13 +21,25 @@
    beside the site name and the links have the row under them, with one more patch below 360px
    to keep them in that row. The first row wraps, so that at large text the switch drops under
    the site name.
-   The footer names the maker and links to the About page, the Privacy page and the source code.
-   Those two pages are prose, in one column of readable lines.
-   A calculator is one column below 1280px: the form, the results, then the help. From 1280px,
-   where the results table fits beside the form, the form is on the left, and the results are on
-   the right with the help under them, so that the right column has something in it before a
-   result. Optional inputs and help topics sit in sections that open and close, so that a phone
-   shows the whole form in about one screen */
+   The footer names the maker and links to the guides, the About, Contact and Privacy pages and
+   the source code. Those pages are prose, in one column of readable lines, and a guide's tables
+   are no wider than their columns need.
+   The home page and each calculator end with one advert from Google, above the footer, in a box
+   that keeps room for it, so that an advert that arrives late moves nothing. It is never under
+   Calculate or Download as CSV: the help or a table comes between, and beside the form the
+   advert keeps to the results' column. The box has no label and no edge, so that an empty one
+   reads as space above the footer. On those pages the footer also has a Cookie settings button,
+   which opens Google's consent message again. That message is Google's to draw: it is the one
+   thing laid over the page. Neither it nor an advert follows the theme.
+   A calculator says what it works out in one short sentence under its heading. It is one column
+   below 1280px: the form, the results, then the help. From 1280px, where the results table fits
+   beside the form, the form is on the left, and the results are on the right with the help under
+   them, so that the right column has something in it before a result. Optional inputs and help
+   topics sit in sections that open and close, so that a phone shows the whole form in about one
+   screen. A page keeps its answer and at most one full set of figures open. The set worked out
+   for each of two years or two jobs sits in such a section too, under that year's or that job's
+   heading, and so does the table of common salaries. On a phone the results table is a list of
+   the yearly figures and the payslips, with the averages behind one button */
 
 /* The latin subset of the variable font, which holds every character the app writes. Its licence
    is beside it in static/fonts */
@@ -93,6 +105,10 @@
 	--field-width: 16rem;
 	/* How far a section's contents sit in from its edge, level with its name */
 	--section-indent: 2.25rem;
+	/* The room kept for an advert, in px as an advert's size is. It is the height Google's script
+	   gave the unit in December 2026: 100px at a phone's width, and 90px at a desktop's, set
+	   below. Where the two differ, Google's script takes the room away and the footer moves */
+	--advert-height: 100px;
 
 	--gutter: 1.25rem;
 	--space-1: 0.25rem;
@@ -277,6 +293,12 @@ button {
 	margin: var(--space-3) calc(var(--gutter) + var(--safe-left));
 }
 
+/* Carries a setting for every link on the page, in the root layout, and has no box of its own:
+   the bar, <main> and the footer are laid out as the body's own children */
+.frame {
+	display: contents;
+}
+
 /* The shared width: the bar, the page and the footer line up. content-box, so that --page-width
    is the width of the content and the padding sits outside */
 .wrap {
@@ -381,8 +403,8 @@ button {
 	line-height: 1.45;
 }
 
-.lead + .lead {
-	margin-top: var(--space-4);
+.lead + .calculator {
+	margin-top: var(--space-6);
 }
 
 /* A page or a part of one that is prose, such as About: one column of readable lines */
@@ -401,6 +423,33 @@ button {
 	display: grid;
 	gap: var(--space-2);
 	padding-left: var(--space-5);
+}
+
+/* A ruled list of pages, each a heading that links to the page over a line about it. Here rather
+   than in each page, as the home page's calculators and guides and the guides page share it */
+.page-links {
+	list-style: none;
+	border-top: var(--edge) solid var(--rule-strong);
+}
+
+.page-links li {
+	padding-block: var(--space-5);
+	border-bottom: 1px solid var(--rule);
+}
+
+.page-links h2,
+.page-links h3 {
+	font-size: var(--text-h2);
+}
+
+.page-links a {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--target);
+}
+
+.page-links p {
+	max-width: var(--measure);
 }
 
 /* A calculator's layout: one column on a phone and a tablet. minmax(0, 1fr) keeps a wide table
@@ -547,23 +596,30 @@ button {
 }
 
 /* The optional inputs: a ruled list of sections that open and close. The account of the file
-   under the download button is one such section */
+   under the download button is one such section, and so are the full set of results under a
+   year's or a job's heading and the table of common salaries */
 .options,
-.file-contents {
+.file-contents,
+.result-group details,
+.common-salaries {
 	border-top: var(--edge) solid var(--rule-strong);
 }
 
 .options details,
 .help-topics details,
-.file-contents details {
+.file-contents details,
+.result-group details,
+.common-salaries details {
 	border-bottom: 1px solid var(--rule);
 }
 
-/* Here rather than in each component, as the form's sections, the help's topics and the account
-   of the file share the row that opens them */
+/* Here rather than in each component, as the form's sections, the help's topics, the account of
+   the file, a group's results and the common salaries share the row that opens them */
 .options summary,
 .help-topics summary,
-.file-contents summary {
+.file-contents summary,
+.result-group summary,
+.common-salaries summary {
 	position: relative;
 	display: flex;
 	flex-wrap: wrap;
@@ -577,14 +633,18 @@ button {
 /* Safari draws its own marker unless this is hidden */
 .options summary::-webkit-details-marker,
 .help-topics summary::-webkit-details-marker,
-.file-contents summary::-webkit-details-marker {
+.file-contents summary::-webkit-details-marker,
+.result-group summary::-webkit-details-marker,
+.common-salaries summary::-webkit-details-marker {
 	display: none;
 }
 
 /* The marker: an arrowhead that points right when shut and down when open */
 .options summary::before,
 .help-topics summary::before,
-.file-contents summary::before {
+.file-contents summary::before,
+.result-group summary::before,
+.common-salaries summary::before {
 	content: '';
 	position: absolute;
 	top: 1.2rem;
@@ -598,7 +658,9 @@ button {
 
 .options details[open] > summary::before,
 .help-topics details[open] > summary::before,
-.file-contents details[open] > summary::before {
+.file-contents details[open] > summary::before,
+.result-group details[open] > summary::before,
+.common-salaries details[open] > summary::before {
 	top: 1.05rem;
 	left: 0.45rem;
 	transform: rotate(45deg);
@@ -765,12 +827,30 @@ button {
 	font-size: var(--text-h2);
 }
 
-/* Here rather than in each component, as every page's help has the same parts: a heading over a
-   ruled list of topics */
+/* A group's results behind a row keep the group's width and the room between parts that results
+   have. Open, they end as any group's results do, at the gap before the next part of the page,
+   so the section has no room or rule of its own under them */
+.result-group .details-body {
+	gap: var(--space-6);
+	padding: 0;
+}
+
+.result-group details[open] {
+	border-bottom: 0;
+}
+
+/* Here rather than in each component, as every page's help has the same parts: a heading and a
+   line on who the figures are for, over a ruled list of topics */
 .help {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: var(--space-4);
+}
+
+/* Lines of even length, so that the short last sentence is not split from its first word */
+.help > p {
+	max-width: var(--measure);
+	text-wrap: balance;
 }
 
 .help-topics {
@@ -819,6 +899,47 @@ button {
 	border-top: 1px solid var(--rule);
 }
 
+/* A table in a guide: a table of amounts in a box under its caption, as wide as its columns
+   need. Its words wrap and its columns sit closer, so that three columns fit a 320px phone */
+.guide-table {
+	justify-self: start;
+	border: var(--edge) solid var(--rule-strong);
+}
+
+.guide-table caption {
+	padding-bottom: var(--space-2);
+	font-size: var(--text-body);
+	font-weight: 700;
+	text-align: left;
+}
+
+.guide-table th,
+.guide-table td {
+	white-space: normal;
+	vertical-align: top;
+}
+
+.guide-table :is(th, td):first-child {
+	text-align: left;
+}
+
+.guide-table :is(th, td):not(:first-child) {
+	padding-left: var(--space-1);
+}
+
+.guide-table :is(th, td):not(:last-child) {
+	padding-right: var(--space-1);
+}
+
+.guide-table thead tr > * {
+	vertical-align: bottom;
+	border-bottom: var(--edge) solid var(--rule-strong);
+}
+
+.guide-table tbody th {
+	font-weight: 400;
+}
+
 .site-foot {
 	border-top: var(--edge) solid var(--rule-strong);
 }
@@ -839,10 +960,25 @@ button {
 	list-style: none;
 }
 
-.site-foot a {
+.site-foot a,
+.site-foot button {
 	display: inline-flex;
 	align-items: center;
 	min-height: var(--target);
+}
+
+/* Cookie settings opens a message and goes nowhere, so it is a button. It looks like the links
+   beside it */
+.site-foot button {
+	padding: 0;
+	line-height: inherit;
+	color: var(--accent);
+	text-decoration: underline;
+	text-decoration-thickness: 0.08em;
+	text-underline-offset: 0.18em;
+	cursor: pointer;
+	background: none;
+	border: 0;
 }
 
 /* The current page's link: ink, with a thicker underline, which forced colours keep */
@@ -869,7 +1005,8 @@ button {
 }
 
 /* From 600px the page has roomier edges and larger headings, the button keeps its own width at
-   the start of its row, and the choices sit four to a row */
+   the start of its row, the choices sit four to a row, and a guide's table has room to set its
+   columns apart */
 @media (min-width: 600px) {
 	:root {
 		--gutter: 2rem;
@@ -909,6 +1046,10 @@ button {
 	.help-topics ul {
 		padding-left: calc(var(--section-indent) + var(--space-5));
 	}
+
+	.guide-table :is(th, td):not(:first-child) {
+		padding-left: var(--space-5);
+	}
 }
 
 /* From 1024px the bar is one row */
@@ -916,6 +1057,7 @@ button {
 	:root {
 		--gutter: 2.5rem;
 		--text-h1: 3rem;
+		--advert-height: 90px;
 	}
 
 	.site-bar .wrap {
@@ -974,7 +1116,8 @@ button {
 
 /* Only where a pointer can hover: on a touch screen a hover style sticks after a tap */
 @media (hover: hover) {
-	a:hover {
+	a:hover,
+	.site-foot button:hover {
 		color: var(--accent-strong);
 		text-decoration-thickness: 0.16em;
 	}
@@ -986,7 +1129,10 @@ button {
 
 	.options summary:hover .summary-name,
 	.help-topics summary:hover .summary-name,
-	.file-contents summary:hover .summary-name {
+	.file-contents summary:hover .summary-name,
+	.result-group summary:hover .summary-name,
+	.common-salaries summary:hover .summary-name,
+	.other-periods:hover .summary-name {
 		color: var(--accent-strong);
 		text-decoration-thickness: 0.16em;
 	}

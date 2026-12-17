@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { TaxYear } from '#lib/tax-years.ts';
+	import { STUDENT_LOANS_GUIDE } from '#lib/guides/guides.ts';
 	import { formatRateBp, formatWholePounds } from '#lib/money.ts';
 	import { STUDENT_LOAN_PLANS } from '#lib/payroll/student-loans.ts';
 	import HelpTopic from './HelpTopic.svelte';
@@ -55,4 +56,9 @@
 		Student Loans Company for a refund after the year ends.
 	</li>
 	{@render children?.()}
+	<li>
+		The guide
+		<a href={STUDENT_LOANS_GUIDE.href}>{STUDENT_LOANS_GUIDE.title}</a> explains the plans, bonuses, two
+		jobs and refunds.
+	</li>
 </HelpTopic>

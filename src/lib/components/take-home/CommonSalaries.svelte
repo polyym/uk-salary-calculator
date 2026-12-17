@@ -1,7 +1,9 @@
 <script lang="ts">
 	import type { TaxYear } from '#lib/tax-years.ts';
 	import { takeHomeAtCommonSalaries } from '#lib/calculators/common-salaries.ts';
+	import { COMMON_SALARIES_PENCE } from '#lib/constants.ts';
 	import { formatPence, formatWholePounds } from '#lib/money.ts';
+	import { salaryRangeSummary } from '#lib/option-summaries.ts';
 
 	let {
 		taxYear
@@ -18,54 +20,38 @@
 	const commonSalaries = $derived(takeHomeAtCommonSalaries(taxYear));
 </script>
 
+<!-- The section starts closed, as the page is for the visitor's own salary first. A message in
+     place of the tables opens it, so that the message shows -->
 <section class="common-salaries" aria-labelledby="common-salaries-heading">
-	<h2 id="common-salaries-heading">Take-home pay at common salaries</h2>
-	{#if commonSalaries.success}
-		<p>
-			Take-home pay in the {taxYear.label} tax year on monthly pay, with the tax code the page works out,
-			no pension and no student loan. The monthly figure is the payslip most months show.
-		</p>
-		<!-- The same figures twice, and the styles show the form that fits: one table with the
-		     nations side by side where five columns have room, and a table for each nation, one
-		     under the other, where they do not, as on a phone. A table for each, since a nation's
-		     name over a group of rows in one table does not reach a screen reader as a header of
-		     the figures under it. The form out of sight is not drawn at all, so a screen reader
-		     meets the figures once -->
-		<table class="amounts side-by-side" aria-labelledby="common-salaries-heading">
-			<thead>
-				<tr>
-					<td></td>
-					{#each NATIONS as { key, name } (key)}
-						<th scope="colgroup" colspan="2">{name}</th>
-					{/each}
-				</tr>
-				<tr>
-					<th scope="col">Salary</th>
-					<th scope="col">A month</th>
-					<th scope="col">A year</th>
-					<th scope="col">A month</th>
-					<th scope="col">A year</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each commonSalaries.data as row (row.yearlySalaryPence)}
-					<tr>
-						<th scope="row">{formatWholePounds(row.yearlySalaryPence)}</th>
-						<td>{formatPence(row.restOfUk.monthlyPence)}</td>
-						<td>{formatPence(row.restOfUk.yearlyPence)}</td>
-						<td>{formatPence(row.scottish.monthlyPence)}</td>
-						<td>{formatPence(row.scottish.yearlyPence)}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
-		<div class="nations-stacked">
-			{#each NATIONS as { key, name } (key)}
-				<table class="amounts">
-					<caption>{name}</caption>
+	<details open={!commonSalaries.success}>
+		<summary>
+			<h2 class="summary-name" id="common-salaries-heading">Take-home pay at common salaries</h2>
+			<span class="summary-value">{salaryRangeSummary(COMMON_SALARIES_PENCE)}</span>
+		</summary>
+		<div class="details-body">
+			{#if commonSalaries.success}
+				<p>
+					Take-home pay in the {taxYear.label} tax year on monthly pay, with the tax code the page works
+					out, no pension and no student loan. The monthly figure is the payslip most months show.
+				</p>
+				<!-- The same figures twice, and the styles show the form that fits: one table with the
+				     nations side by side where five columns have room, and a table for each nation, one
+				     under the other, where they do not, as on a phone. A table for each, since a nation's
+				     name over a group of rows in one table does not reach a screen reader as a header of
+				     the figures under it. The form out of sight is not drawn at all, so a screen reader
+				     meets the figures once -->
+				<table class="amounts side-by-side" aria-labelledby="common-salaries-heading">
 					<thead>
 						<tr>
+							<td></td>
+							{#each NATIONS as { key, name } (key)}
+								<th scope="colgroup" colspan="2">{name}</th>
+							{/each}
+						</tr>
+						<tr>
 							<th scope="col">Salary</th>
+							<th scope="col">A month</th>
+							<th scope="col">A year</th>
 							<th scope="col">A month</th>
 							<th scope="col">A year</th>
 						</tr>
@@ -74,32 +60,64 @@
 						{#each commonSalaries.data as row (row.yearlySalaryPence)}
 							<tr>
 								<th scope="row">{formatWholePounds(row.yearlySalaryPence)}</th>
-								<td>{formatPence(row[key].monthlyPence)}</td>
-								<td>{formatPence(row[key].yearlyPence)}</td>
+								<td>{formatPence(row.restOfUk.monthlyPence)}</td>
+								<td>{formatPence(row.restOfUk.yearlyPence)}</td>
+								<td>{formatPence(row.scottish.monthlyPence)}</td>
+								<td>{formatPence(row.scottish.yearlyPence)}</td>
 							</tr>
 						{/each}
 					</tbody>
 				</table>
-			{/each}
+				<div class="nations-stacked">
+					{#each NATIONS as { key, name } (key)}
+						<table class="amounts">
+							<caption>{name}</caption>
+							<thead>
+								<tr>
+									<th scope="col">Salary</th>
+									<th scope="col">A month</th>
+									<th scope="col">A year</th>
+								</tr>
+							</thead>
+							<tbody>
+								{#each commonSalaries.data as row (row.yearlySalaryPence)}
+									<tr>
+										<th scope="row">{formatWholePounds(row.yearlySalaryPence)}</th>
+										<td>{formatPence(row[key].monthlyPence)}</td>
+										<td>{formatPence(row[key].yearlyPence)}</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					{/each}
+				</div>
+			{:else}
+				<p class="failure">{commonSalaries.error}</p>
+			{/if}
 		</div>
-	{:else}
-		<p class="failure">{commonSalaries.error}</p>
-	{/if}
+	</details>
 </section>
 
 <style>
-	/* A container, so that the tables can be picked by the room the section has */
+	/* The row that opens the section, and the rule over it, are in app.css */
 	.common-salaries {
-		container-type: inline-size;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: var(--space-4);
 		margin-top: var(--space-7);
-		padding-top: var(--space-6);
-		border-top: var(--edge) solid var(--rule-strong);
 	}
 
-	.common-salaries p {
+	/* The section's name is a heading, so that a screen reader's list of headings finds it. It
+	   takes its size from the row */
+	h2 {
+		font-size: inherit;
+		line-height: inherit;
+	}
+
+	/* A container, so that the tables can be picked by the room they have */
+	.details-body {
+		container-type: inline-size;
+		gap: var(--space-4);
+	}
+
+	p {
 		max-width: var(--measure);
 	}
 
@@ -166,6 +184,19 @@
 
 		.nations-stacked {
 			display: none;
+		}
+	}
+
+	/* The whole width of a phone for the tables, as the help's tables of rates have. On a phone
+	   the range beside the section's name wraps under it and adds a line to the row, and the open
+	   table gives the same salaries, so the range is left out */
+	@media (max-width: 599px) {
+		.summary-value {
+			display: none;
+		}
+
+		.details-body {
+			padding-left: 0;
 		}
 	}
 

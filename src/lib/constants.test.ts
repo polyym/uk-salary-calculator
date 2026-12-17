@@ -2,7 +2,9 @@ import type { PayFrequency } from './tax-years.ts';
 import { describe, expect, it } from 'vitest';
 import {
 	ADSENSE_PUBLISHER_ID,
+	ADVERT_SLOT_ID,
 	CODE_STEP_FALL_PENCE,
+	CONTACT_EMAIL,
 	DAYS_IN_52_WEEKS,
 	DEFAULT_HOURS_PER_WEEK_HUNDREDTHS,
 	DEFAULT_OVERTIME_MULTIPLES_HUNDREDTHS,
@@ -28,6 +30,7 @@ import {
 	PAYE_UNITS_PER_PENNY,
 	PENCE_PER_POUND,
 	SHARE_STEP_BP,
+	SITE_URL,
 	TAX_CODE_BLOCK_SIZE,
 	TAX_CODE_RANGE_TOP_PENCE,
 	TAX_CODE_UNIT_PENCE,
@@ -42,6 +45,20 @@ describe('ADSENSE_PUBLISHER_ID', () => {
 	// The form Google gives an account number in. /ads.txt takes the "ca-" off the front
 	it('should be ca-pub- and 16 digits', () => {
 		expect(ADSENSE_PUBLISHER_ID).toMatch(/^ca-pub-\d{16}$/);
+	});
+});
+
+describe('ADVERT_SLOT_ID', () => {
+	// The form AdSense gives an ad unit's number in. An empty value fails, so that the site cannot
+	// pass its checks before the unit exists
+	it('should be digits only', () => {
+		expect(ADVERT_SLOT_ID).toMatch(/^\d+$/);
+	});
+});
+
+describe('CONTACT_EMAIL', () => {
+	it("should be an address at the site's own domain", () => {
+		expect(CONTACT_EMAIL.split('@')).toEqual(['hello', new URL(SITE_URL).hostname]);
 	});
 });
 

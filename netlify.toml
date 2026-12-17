@@ -19,18 +19,39 @@
   status = 301
   force = true
 
-# No link on the site needs a referrer, and the app uses none of the device
-# features listed. The pages work out every figure in the browser and no form
-# posts to a server, so a form submitted before a page has started does nothing.
+# The home page and the calculators load Google's advert script, which brings
+# Google's consent message with it. The script loads more scripts, frames and
+# images, and sends requests, from addresses that Google does not list and says
+# will change (support.google.com/adsense/answer/16283098). So script-src,
+# style-src, font-src, img-src, connect-src and frame-src accept any https:
+# address, and script-src allows 'unsafe-eval', which is in the one policy
+# Google supports for its script. Google documents script-src only: the other
+# five are open because its message and its adverts come from the same
+# unlisted addresses.
+# This is not the policy Google supports, which uses a nonce and has no
+# default-src, and Google says that a policy stricter than its own may break
+# without notice. What this one still closes is the first thing to check if an
+# advert or the message fails: media of any kind, blob: addresses, and data:
+# addresses in frames and workers.
+# What the policy no longer covers: before the site carried adverts it kept a
+# page from loading code from any other address and from sending data to one.
+# It now does neither. It still blocks plug-ins, media and a web app manifest,
+# keeps the site out of another site's frame, refuses a <base> element and
+# stops a form from posting: the pages work out every figure in the browser,
+# so a form submitted before a page has started does nothing.
+# Google's consent message is not shown unless the page sends a referrer to
+# other sites (support.google.com/adsense/answer/14660912), so Referrer-Policy
+# lets another site see this site's address, and never the page's. The app
+# uses none of the device features listed.
 [[headers]]
   for = "/*"
   [headers.values]
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "no-referrer"
+    Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "accelerometer=(), bluetooth=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()"
     Cross-Origin-Opener-Policy = "same-origin"
-    Content-Security-Policy = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    Content-Security-Policy = "default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; img-src 'self' data: https:; connect-src 'self' https:; frame-src https:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
 # The font's name carries no hash, so a browser may keep it for good only while
 # a changed font takes a new file name, in src/app.html and src/app.css as well.

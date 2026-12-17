@@ -231,6 +231,17 @@ export function personalAllowanceAfterTaperPence(
 }
 
 /**
+ * Gives the adjusted net income at which the taper leaves no personal allowance. The allowance
+ * falls by half of the income over the limit (Income Tax Act 2007, section 35), so it is gone at
+ * the limit plus twice the allowance: £125,140 in the years offered.
+ */
+export function allowanceGoneAtPence(
+	taxYear: Pick<TaxYear, 'personalAllowancePence' | 'taperThresholdPence'>
+): number {
+	return taxYear.taperThresholdPence + 2 * taxYear.personalAllowancePence;
+}
+
+/**
  * Builds the tax code that a correctly coded payroll holds for a yearly allowance: the
  * allowance in pounds with its last digit dropped, and 1 for £1 to £19, with L for the
  * year's full allowance and T when the taper has cut it (HMRC's PAYE Manual, PAYE11065

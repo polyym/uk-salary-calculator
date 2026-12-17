@@ -11,6 +11,7 @@
 	import { YearComparisonForm, YearComparisonHelp } from '#lib/components/year-comparison/index.ts';
 	import { SEO } from '#lib/components/index.ts';
 	import { formatChangePence, formatPence } from '#lib/money.ts';
+	import { resultsSummary } from '#lib/option-summaries.ts';
 	import { createCalculation } from '#lib/stores/calculation.svelte.ts';
 	import { calculatorStructuredData } from '#lib/structured-data.ts';
 	import { shortTaxYearLabel, TAX_YEARS } from '#lib/tax-years.ts';
@@ -73,6 +74,7 @@
 />
 
 <h1>{HEADING}</h1>
+<p class="lead">See what the same salary takes home in two tax years.</p>
 
 <div class="calculator">
 	<!-- The second year through a pick and a fallback rather than bound to state, so that a first
@@ -153,7 +155,8 @@
 			{/if}
 
 			<!-- Each year's section, with the alert in place of its results, is here from the first
-			     render as the summary is. Its heading comes with the results -->
+			     render as the summary is. Its heading comes with the results, which start closed:
+			     the table above already sets the two years side by side -->
 			{#each years as { idPrefix, taxYear, result } (idPrefix)}
 				<section
 					class="result-group"
@@ -164,21 +167,31 @@
 					{/if}
 					<p class="failure" role="alert">{result?.success === false ? result.error : ''}</p>
 					{#if calculation.input !== undefined && taxYear !== undefined && result?.success}
-						<PayResults
-							input={{ ...calculation.input, taxYear }}
-							results={result.data}
-							isPlan5BeforeRepayments={result.data.isPlan5BeforeRepayments}
-							{idPrefix}
-							name={taxYear.label}
-							headingLevel={3}
-						/>
-						<YearResults
-							summary={result.data}
-							hasTypedTaxCode={calculation.input.taxCode !== undefined}
-							{idPrefix}
-							name={taxYear.label}
-							headingLevel={3}
-						/>
+						<details>
+							<summary>
+								<span class="summary-name">Full breakdown</span>
+								<span class="summary-value">
+									{resultsSummary(result.data, calculation.input.payFrequency)}
+								</span>
+							</summary>
+							<div class="details-body">
+								<PayResults
+									input={{ ...calculation.input, taxYear }}
+									results={result.data}
+									isPlan5BeforeRepayments={result.data.isPlan5BeforeRepayments}
+									{idPrefix}
+									name={taxYear.label}
+									headingLevel={3}
+								/>
+								<YearResults
+									summary={result.data}
+									hasTypedTaxCode={calculation.input.taxCode !== undefined}
+									{idPrefix}
+									name={taxYear.label}
+									headingLevel={3}
+								/>
+							</div>
+						</details>
 					{/if}
 				</section>
 			{/each}

@@ -7,11 +7,32 @@ export const SITE_URL = 'https://uksalarycalculator.tax';
 
 export const REPOSITORY_URL = 'https://github.com/polyym/uk-salary-calculator';
 
+/** Names who makes and runs the site, as the footer and the meta tag in src/app.html do. */
+export const SITE_AUTHOR = 'polyym';
+
+/**
+ * Gives the address for a question about the site or about privacy. It is public: the Contact
+ * and Privacy pages print it.
+ */
+export const CONTACT_EMAIL = 'hello@uksalarycalculator.tax';
+
 /**
  * Names the site's Google AdSense account. It is public: the root layout writes it into every
- * page's head and /ads.txt serves it, so that Google can confirm who owns the site.
+ * page's head and /ads.txt serves it, so that Google can confirm who owns the site, and the
+ * advert script's address and each advert carry it.
  */
 export const ADSENSE_PUBLISHER_ID = 'ca-pub-7575397764645271';
+
+/** Google's advert script, which also delivers Google's consent message. */
+export const ADSENSE_SCRIPT_URL = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}`;
+
+/**
+ * Names the one ad unit, the advert at the end of a page. AdSense gives the number once the
+ * unit is made: Ads, By ad unit, the digits after data-ad-slot in the unit's code. It is public.
+ * An empty value fails a test in constants.test.ts, so that the site cannot pass its checks
+ * without the number.
+ */
+export const ADVERT_SLOT_ID = '7803678134';
 
 /**
  * Names the localStorage entry that keeps the visitor's theme choice. The script in src/app.html
